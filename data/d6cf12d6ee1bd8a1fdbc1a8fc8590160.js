@@ -458,7 +458,51 @@ $('#print').onclick=()=>window.print();let printState=[],printTheme='light';wind
  const modelIds={swfc:'swfc',temple:'temple',statue:'liberty',gug:'guggenheim',dax:'daxing'};
 const pairSite=slot('pair-site');
  const pairNotes={"empire": {"hard": ["竖向石肋之间保留较细的窗格，塔身退台、塔冠和台基以直角收边，哑光立面靠朝向区分明暗。", "对照裙房与下部退台上的外照光，小范围亮斑各自收住，周围保留暗面。"], "soft": ["保留塔身原有的窗列分组与逐级退台，组内细窗格归并成蓝灰色窗带。塔肩、窗洞和台基的圆角带出柔和高光。", "对照裙房与下部退台上的外照光，亮区沿相邻表面展开，向暗处逐渐过渡。"]}, "gug": {"hard": ["斜前方可同时看到螺旋主馆、入口和后方附馆。深色窗带嵌在硬边檐口之间。", "螺旋窗带透出暖光，后墙凹角、正面弧形基座和右侧转角以局部光斑交代体量。"], "soft": ["同一机位下，深色窗带沿米白色曲面连续展开，外挑檐缘更圆润。", "螺旋窗带与刚毅如山沿用同一套暖窗照明，后墙凹角、正面基座和右侧转角以宽幅柔光过渡。"]}, "swfc": {"hard": ["斜切塔身连接梯形通孔，连续幕墙按较细的窗带分组，洞口和塔肩以哑光硬边收住。", "对照塔脚上的外照光，小范围亮斑各自收住，周围保留暗面。"], "soft": ["保留相同的斜切面和塔冠通孔，合并重复窗带，洞口与塔身转角略微倒圆。", "对照塔脚上的外照光，亮区沿相邻表面展开，向暗处逐渐过渡。"]}, "temple": {"hard": ["三重曲檐下保留斗拱、梁枋与门窗层次，瓦垄和栏柱清楚可见，檐口以硬边收住。", "对照石台基上的外照光，小范围亮斑各自收住，周围保留暗面。"], "soft": ["保留三层圆台，逐圈归并望柱和栏板，檐口倒圆。", "对照石台基上的外照光，亮区沿相邻表面展开，向暗处逐渐过渡。"]}, "dax": {"hard": ["各翼沿原方向伸展，檐口利落，指廊边缘保留分段。", "对照大厅与指廊交接处上的外照光，小范围亮斑各自收住，周围保留暗面。"], "soft": ["沿用同一翼展，翼端与檐口连续倒圆，屋面细节并入较大的体块。", "对照大厅与指廊交接处上的外照光，亮区沿相邻表面展开，向暗处逐渐过渡。"]}, "statue": {"hard": ["书板、衣褶脊线与石台檐口保留清楚的折边。", "对照雕像的石座上的外照光，小范围亮斑各自收住，周围保留暗面。"], "soft": ["保留衣褶、台阶和基座开口，石台大面归为素面，边缘倒圆。", "暖色柔光从脚部沿衣褶照到面部、冠冕和举炬手臂，背光处保留铜绿色。"]}};
- let pairTime='day';
+ let pairTime='night';
+ const detailView={
+   empire:[['塔身窗组', 0.5, 0.52, 4.4, '石肋之间排列着密集的小窗格', '每组窗格归并成宽阔的竖向窗带'],
+     ['塔肩退台', 0.5, 0.35, 4.2, '退台立面保留细窗列和分明的折线', '退台的层次保留，转角呈柔和亮边'],
+     ['台基外照', 0.5, 0.81, 3.5, '墙脚的窄光斑彼此分开', '相邻亮区连成一片柔光，托起塔身'],
+     ['塔身亮窗', 0.5, 0.51, 4.1, '几扇相邻的小窗点亮，窗格仍然可数', '亮窗按竖向窗带分布，周围保留暗面']],
+   swfc:[['塔冠通孔', 0.5, 0.2, 3.6, '塔冠通孔由四条直边围合', '通孔和两侧塔肩的轮廓仍然清楚'],
+     ['斜切立面', 0.5, 0.55, 4.0, '斜棱两侧明暗分明，细线密排', '斜棱仍然贯通立面，交界处有一线柔光'],
+     ['塔脚外照', 0.5, 0.79, 2.8, '光集中在墙脚，向上很快收暗', '暖光沿墙面向上铺开，亮区更宽'],
+     ['幕墙亮窗', 0.5, 0.47, 3.3, '暗色幕墙上透出一排暖窗', '同一排暖窗仍可辨认，侧面保留冷色']],
+   gug:[['顶层与宽檐', 0.49, 0.38, 1.8, '顶层圆体和下方宽檐之间有清楚的折边', '檐口转为圆角，宽檐与顶层仍可区分'],
+     ['曲面檐缘', 0.63, 0.52, 2.7, '窗带嵌在层层挑出的檐口下方', '沿弧面连续的檐缘上可见柔和亮边'],
+     ['基座外照', 0.55, 0.77, 1.9, '入口旁的光集中在墙脚几处', '入口两侧的暖光沿弧墙铺开'],
+     ['螺旋窗带', 0.62, 0.49, 2.5, '亮窗沿螺旋上升，窗格之间可见暗线', '同层窗带也透出暖光，弧面保持连续']],
+   dax:[['航站楼翼展', 0.5, 0.48, 1.7, '放射状屋面的折线划分出各片翼面', '翼面轮廓延续，屋面亮度过渡更缓'],
+     ['指廊檐缘', 0.55, 0.65, 2.4, '指廊屋面与侧面在檐边直接相接', '沿弯曲檐边可以看到连续的柔光'],
+     ['指廊外照', 0.44, 0.68, 2.3, '指廊端部主要由窗光勾出位置', '暖光沿指廊两侧延伸到端部'],
+     ['中心区受光', 0.49, 0.53, 2.3, '屋面下方的亮窗与暗色立柱分开', '暖光铺过檐下的墙面和分叉立柱']],
+   temple:[['重檐与瓦面', 0.49, 0.37, 2.3, '屋脊下方可见密集的瓦垄和檐部装饰', '瓦面归并为大面，层层挑檐依然分明'],
+     ['石台栏板', 0.49, 0.76, 2.3, '每层石栏保留密排的立柱和栏板分隔', '栏柱间距拉开，台基的层次更清楚'],
+     ['台基外照', 0.52, 0.77, 2.3, '一束束窄光斑分布在每层台阶下方', '宽光区沿石台展开，缓缓过渡到暗面'],
+     ['殿身透光', 0.49, 0.65, 2.8, '门窗内透出暖光，檐下仍可见细密装饰', '同一组门窗透光，周围墙面更简洁']],
+   statue:[['头冠与举炬', 0.48, 0.103, 2.2, '举起的火炬和放射状冠尖清楚可见', '举炬手臂与冠尖保留同样的外形'],
+     ['衣褶与台座', 0.5, 0.47, 3.2, '衣褶落在台座上方，座沿保留层层凸线', '衣褶仍可辨，台座简化为宽厚的体块'],
+     ['雕像受光', 0.48, 0.33, 2.1, '衣褶主要由冷色明暗勾出', '暖光沿袍身向上过渡，衣褶亮面更突出'],
+     ['台座亮窗', 0.48, 0.59, 3.5, '暖窗之间可见分缝和细小石构件', '窗洞同样透光，周围石面合并为大面']]
+ };
+ let detailIndex=0;
+ function drawPairDetail(){
+   const site=pairSite.value,night=pairTime==='night',options=detailView[site].slice(night?2:0,night?4:2);
+   const region=slot('model-crop-grid'),controls=slot('model-crop-tools');
+   for(const b of controls.querySelectorAll('[data-crop]')){
+     const i=Number(b.dataset.crop);
+     b.textContent=options[i][0];b.setAttribute('aria-pressed',String(i===detailIndex));
+   }
+   const [focus,x,y,scale,hardNote,softNote]=options[detailIndex],group='crop-'+site+'-'+pairTime+'-'+detailIndex;
+   region.innerHTML=['hard','soft'].map(k=>{
+     const key=['style-relit',site,k,pairTime].join('-'),label=k==='hard'?'刚毅如山':'温润如水';
+     const caption=pairSite.selectedOptions[0].textContent+' · '+label+' · '+focus;
+     return '<figure style="--detail-scale:'+(scale*100)+'%;--detail-x:'+(-x*100)+'%;--detail-y:'+(-y*100)+'%">'+photo(key,caption,group,'此处取自上方同一张效果图，放大可查看原图。','model-detail-frame')+'<figcaption>'+(k==='hard'?hardNote:softNote)+'</figcaption></figure>';
+   }).join('');
+   hydrate(region);
+ }
+ slot('model-crop-tools').addEventListener('click',e=>{const b=e.target.closest('[data-crop]');if(b){detailIndex=Number(b.dataset.crop);drawPairDetail();}});
+ 
  function drawPair(){
   const site=pairSite.value,night=pairTime==='night',mode=night?'夜间':'日间',title=pairSite.selectedOptions[0].textContent,grid=slot('style-pairs');
   for(const b of document.querySelectorAll('[data-pair-period]')){
@@ -468,7 +512,7 @@ const pairSite=slot('pair-site');
    const label=k==='hard'?'刚毅如山':'温润如水',note=pairNotes[site][k][night?1:0];
    return '<figure><figcaption><strong>'+label+'<small class="style-name-status">暂定</small></strong></figcaption>'+photo(['style-relit',site,k,pairTime].join('-'),title+' · '+label+' · '+mode,'pair-'+site+'-'+pairTime,note,'pair-photo')+'</figure>';
   }).join('');
-  hydrate(grid);
+  hydrate(grid);detailIndex=0;drawPairDetail();
  }
  pairSite.onchange=drawPair;
  function stepPair(delta){pairSite.selectedIndex=(pairSite.selectedIndex+delta+pairSite.length)%pairSite.length;drawPair()}
