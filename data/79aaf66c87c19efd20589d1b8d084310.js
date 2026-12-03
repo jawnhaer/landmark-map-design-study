@@ -1,7 +1,11 @@
 (()=>{'use strict';
+
 const $=s=>document.querySelector(s),$$=(s,r=document)=>Array.from(r.querySelectorAll(s));
+
 const D=window.landmarkReportData, P=window.landmarkAssetIndex; delete window.landmarkReportData; delete window.landmarkAssetIndex;
+
 const E=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
 function applyTheme(theme,persist=true){
   const changed = document.documentElement.dataset.theme !== theme;
   document.documentElement.dataset.theme=theme;
@@ -12,7 +16,9 @@ function applyTheme(theme,persist=true){
     if (document.querySelector('#viewer[open]') && P.map['light/' + gallery[index]?.key]) updateViewer();
   }
   $$('button[data-theme]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.theme===theme)));if(persist)try{localStorage.setItem('landmark-report-theme',theme)}catch(e){}}
+
 $$('button[data-theme]').forEach(b=>b.onclick=()=>applyTheme(b.dataset.theme));applyTheme(document.documentElement.dataset.theme==='dark'?'dark':'light',false);
+
 function imageURL(key) {
   const light=document.documentElement.dataset.theme==='light' && P.map['light/'+key];
   const entry=P.blobs[light || P.map[key]];
@@ -24,11 +30,17 @@ const posters=new IntersectionObserver(entries=>entries.forEach(({target,isInter
 }), {rootMargin:'600px'});
 document.querySelectorAll('video[data-poster]').forEach(video=>posters.observe(video));
 const imgObserver=new IntersectionObserver(entries=>entries.forEach(e=>{if(e.isIntersecting){loadImage(e.target);imgObserver.unobserve(e.target);}}),{rootMargin:'600px'});
+
 function loadImage(img){if(img.complete&&img.naturalWidth){img.classList.add('loaded');return;}img.addEventListener('load',()=>img.classList.add('loaded'),{once:true});if(!img.getAttribute('src'))img.src=imageURL(img.dataset.img);}
+
 function hydrate(root=document){$$('img[data-img]',root).forEach(img=>{const a=P.blobs[P.map[img.dataset.img]];if(a){img.width=a.width;img.height=a.height;}imgObserver.observe(img);});}
+
 function photo(key,title,group,note='',cls=''){return `<button class="photo ${cls}" data-photo="${E(key)}" data-title="${E(title)}" data-group="${E(group)}" data-note="${E(note)}" aria-label="放大：${E(title)}"><img data-img="${E(key)}" alt="${E(title)}" loading="lazy" decoding="async"></button>`;}
+
 function external(url,text){return `<a href="${E(url)}" target="_blank" rel="noopener noreferrer">${E(text)}</a>`;}
+
 function download(key,title=key){const a=P.blobs[P.map[key]],ext={'image/webp':'webp','image/png':'png','image/jpeg':'jpg','image/svg+xml':'svg'}[a.mime]||'img';const el=document.createElement('a');el.href=imageURL(key);el.download=title.replace(/[<>:"/\\|?*]/g,'_')+'.'+ext;document.body.append(el);el.click();el.remove();}
+
 const dialog=$('#viewer'),stage=$('#viewer-stage'),fullImage=$('#viewer-image');
 let viewerMarkers = null;
 let gallery=[],index=0,opener,scale=1,fit=1,offsetX=0,offsetY=0,priorOverflow='',hideTimer;
@@ -125,59 +137,114 @@ stage.addEventListener('pointercancel',e=>{touches.delete(e.pointerId);dragStart
 new ResizeObserver(()=>{if(!dialog.open||!gallery.length)return;const a=P.blobs[P.map[gallery[index].key]],next=Math.min(1,stage.clientWidth/a.width,stage.clientHeight/a.height);if(Math.abs(scale-fit)<.00001){fitImage()}else{fit=next;scale=Math.max(fit,scale);draw()}}).observe(stage);
 document.addEventListener('click',e=>{const img=e.target.closest('img[data-img]');if(img&&!img.closest('[data-photo],#viewer')){e.preventDefault();e.stopPropagation();openViewer(img)}},true);
 document.addEventListener('click',e=>{const b=e.target.closest('[data-photo]');if(b){openViewer(b);return;}const a=e.target.closest('[data-download]');if(a){download(a.dataset.download,a.dataset.filename||a.dataset.download.replace('style_',''));}});
+
 function selectButtons(selector,attribute,value){$$(selector).forEach(b=>b.setAttribute('aria-pressed',String(b.dataset[attribute]===value)));}
+
 function initRail(rail){if(!rail||rail.dataset.ready)return;rail.dataset.ready='true';
+
  const controls=$$('[data-rail="'+rail.id+'"]');
+
  const update=()=>controls.forEach(b=>b.disabled=b.classList.contains('rail-prev')?rail.scrollLeft<2:rail.scrollLeft>=rail.scrollWidth-rail.clientWidth-2);
+
  controls.forEach(b=>b.onclick=()=>rail.scrollBy({left:(b.classList.contains('rail-prev')?-1:1)*(rail.firstElementChild.getBoundingClientRect().width+20),behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'}));
+
  rail.addEventListener('scroll',update,{passive:true});new ResizeObserver(update).observe(rail);
+
  rail.addEventListener('keydown',e=>{if(e.target!==rail)return;let x;if(e.key==='ArrowRight')x=rail.scrollLeft+320;if(e.key==='ArrowLeft')x=rail.scrollLeft-320;if(e.key==='Home')x=0;if(e.key==='End')x=rail.scrollWidth;if(x!==undefined){e.preventDefault();rail.scrollTo({left:x,behavior:'auto'});}});
+
  let drag=null,suppress=false;
+
  rail.addEventListener('dragstart',e=>e.preventDefault());
+
  rail.addEventListener('pointerdown',e=>{if(e.pointerType!=='mouse'||e.button!==0||e.target.closest('a,summary'))return;drag={id:e.pointerId,x:e.clientX,y:e.clientY,left:rail.scrollLeft,active:false};suppress=false;});
+
  rail.addEventListener('pointermove',e=>{if(!drag||e.pointerId!==drag.id)return;const dx=e.clientX-drag.x;if(!drag.active&&Math.abs(dx)>7&&Math.abs(dx)>Math.abs(e.clientY-drag.y)){drag.active=true;rail.setPointerCapture(e.pointerId);rail.classList.add('dragging');}if(drag.active){e.preventDefault();rail.scrollLeft=drag.left-dx;}});
+
  const end=()=>{if(drag?.active){suppress=true;setTimeout(()=>suppress=false,200);}drag=null;rail.classList.remove('dragging');};rail.addEventListener('pointerup',end);rail.addEventListener('pointercancel',end);rail.addEventListener('lostpointercapture',()=>{drag=null;rail.classList.remove('dragging');});
+
  rail.addEventListener('click',e=>{if(suppress){e.preventDefault();e.stopImmediatePropagation();}},{capture:true});update();}
+
 function initVoices(){
+
  const tabs=$$('[data-voice]'),names=tabs.map(b=>b.firstChild.textContent.trim());
+
  const total=D.voices.reduce((n,v)=>n+v.cases.length,0);
+
  $('#voice-content').innerHTML=`<div class="voice-head" aria-live="polite" aria-atomic="true"></div><div class="rail-tools"><span class="small">五类 · ${total} 条代表发言 · 连续左右滑动查看</span><div><button class="btn rail-prev" data-rail="voice-rail" aria-label="上一条评论">←</button><button class="btn rail-next" data-rail="voice-rail" aria-label="下一条评论">→</button></div></div><div class="quotes evidence-rail" id="voice-rail" tabindex="0" role="region" aria-label="五类用户评论，连续左右滑动或使用左右方向键浏览">${D.voices.map((v,i)=>v.cases.map((c,j)=>`<article class="quote" data-voice-group="${i}" ${j===0?`id="voice-group-${i}"`:''}><span class="voice-category">${E(names[i])} · ${j+1}/${v.cases.length}</span><p class="small">${E(c.tag)} · ${E(c.product)}</p><blockquote>${E(c.quote)}</blockquote><div class="evidence-pair">${c.images.map((key,j)=>`<figure>${photo(key,c.id+(j===0?' · 帖子画面':' · 原发言'),'voice-'+c.id,c.source+'；'+c.note)}<figcaption>${j===0?'帖子画面':'原发言'}</figcaption></figure>`).join('')}</div><details class="quote-note"><summary>画面说明</summary><p class="small">${E(c.note)}</p></details><p class="quote-source small">${external(c.url,'查看原帖')} · ${E(c.source.replace(/^原帖：/,''))}</p></article>`).join('')).join('')}</div>`;
+
  const rail=$('#voice-rail'),tabRail=$('#voice-tabs'),starts=D.voices.map((_,i)=>$('#voice-group-'+i));let active=-1,frame=0;
+
  const startAt=i=>starts[i].getBoundingClientRect().left-rail.getBoundingClientRect().left+rail.scrollLeft-2;
+
  function activate(i){if(i===active)return;active=i;const v=D.voices[i];tabs.forEach((b,j)=>b.setAttribute('aria-pressed',String(j===i)));$('.voice-head').innerHTML=`<p class="voice-decision">${E(v.decision)}</p><div class="stance">${v.stances.map(s=>`<span>${E(s.label)} ${E(s.count)}</span>`).join('')}</div>`;
+
   const b=tabs[i].getBoundingClientRect(),r=tabRail.getBoundingClientRect();if(b.left<r.left)tabRail.scrollLeft+=b.left-r.left;else if(b.right>r.right)tabRail.scrollLeft+=b.right-r.right;
+
  }
+
  // The category at the leading edge owns the summary; at the end, select the final group.
+
  function sync(){frame=0;let i=0;if(rail.scrollLeft>=rail.scrollWidth-rail.clientWidth-3)i=starts.length-1;else starts.forEach((_,j)=>{if(startAt(j)<=rail.scrollLeft+12)i=j;});activate(i);}
+
  rail.addEventListener('scroll',()=>{if(!frame)frame=requestAnimationFrame(sync);},{passive:true});new ResizeObserver(sync).observe(rail);
+
  tabs.forEach((b,i)=>{b.setAttribute('aria-controls','voice-rail');b.onclick=()=>rail.scrollTo({left:startAt(i),behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'});});
+
  hydrate($('#voice-content'));initRail(rail);sync();
+
 }
+
 initVoices();initRail($('#study-rail'));
+
 const comp={view:'compare',mode:'日间',landmark:'INT05',excluded:false};
+
 const brands=['百度','高德','腾讯','苹果'];
+
 function sampleCard(s,pick){const excluded=!s.eligible,show=!excluded||comp.excluded,key='comp_'+s.key;return `<article class="screen-card"><div class="screen-head"><h4>${E(s.brand)}地图</h4><span class="small">${E(s.mode)}</span></div>${show?photo(key,s.name+' · '+s.brand+' · '+s.mode,'comp-'+s.mode+(pick?'_'+pick.rating:''),s.file+'；'+s.note):`<div class="placeholder"><strong>不纳入精模评价</strong><span>${E(s.status||'白模 / 未呈现模型')}</span><span class="small">勾选上方选项可查看原图</span></div>`}<div class="screen-copy"><p class="landmark-name">${E(s.name)}</p>${pick?`<p class="verdict ${pick.rating==='好'?'good':'bad'}">${E(pick.verdict)}</p><p>${E(pick.reason)}</p>`:`<p class="small">${E(s.status||'已采集')}</p>`}${show?`<details><summary>采集备注</summary><p class="small">${E(s.note)}<br>原文件：${E(s.file)}</p></details>`:''}</div></article>`;}
+
 function renderComp(){const current=D.comp.landmarks.findIndex(l=>l.id===comp.landmark);$('#landmark-prev').disabled=current===0;$('#landmark-next').disabled=current===D.comp.landmarks.length-1;$('#landmark-count').textContent=`${current+1} / ${D.comp.landmarks.length}`;selectButtons('[data-comp-view]','compView',comp.view);selectButtons('[data-comp-mode]','compMode',comp.mode);$('#comp-filters').hidden=comp.view!=='compare';const modes=comp.mode==='both'?['日间','夜间']:[comp.mode];let html='';if(comp.view==='compare'){const lm=D.comp.landmarks.find(l=>l.id===comp.landmark);let excluded=0;for(const mode of modes){const list=brands.map(b=>D.comp.samples[`${comp.landmark}_${b}_${mode}`]);excluded+=list.filter(s=>!s.eligible).length;html+=`${modes.length>1?`<div class="mode-line"><h4>${mode}</h4></div>`:""}<div class="screen-grid">${list.map(s=>sampleCard(s)).join('')}</div><p class="observation"><strong>画面观察：</strong>${E(D.comp.notes[comp.landmark]?.[mode==='日间'?0:1]||'')}</p>`;}}else{for(const mode of modes){for(const rating of ['好','差']){const list=D.comp.picks.filter(p=>p.rating===rating&&D.comp.samples[p.key].mode===mode);html+=`<div class="mode-line"><h4>${mode} · ${rating==='好'?'整体效果较好':'整体效果较差'}</h4><span class="small">${list.length} 个样本</span></div><div class="screen-grid">${list.map(p=>sampleCard(D.comp.samples[p.key],p)).join('')}</div>`;}}}$('#comp-content').innerHTML=html;hydrate($('#comp-content'));}
+
 function stepLandmark(delta){const i=D.comp.landmarks.findIndex(l=>l.id===comp.landmark),next=i+delta;if(next<0||next>=D.comp.landmarks.length)return;comp.landmark=D.comp.landmarks[next].id;$('#comp-landmark').value=comp.landmark;renderComp();}$('#landmark-prev').onclick=()=>stepLandmark(-1);$('#landmark-next').onclick=()=>stepLandmark(1);
+
 $$('[data-comp-view]').forEach(b=>b.onclick=()=>{comp.view=b.dataset.compView;renderComp();});$$('[data-comp-mode]').forEach(b=>b.onclick=()=>{comp.mode=b.dataset.compMode;renderComp();});$('#comp-landmark').onchange=e=>{comp.landmark=e.target.value;renderComp();};$('#comp-excluded').onchange=e=>{comp.excluded=e.target.checked;renderComp();};renderComp();
+
 $$('[data-effect-mode]').filter(b=>b.tagName==='BUTTON').forEach(b=>b.onclick=()=>{$$('[data-effect-mode]').forEach(x=>{if(x.tagName==='BUTTON')x.setAttribute('aria-pressed',String(x===b));else x.hidden=b.dataset.effectMode!=='both'&&x.dataset.effectMode!==b.dataset.effectMode;});});
+
 function setOriginalComparison(show){
+
  $$('.effect-grid>figure').forEach(figure=>{
+
   const mode=figure.closest('[data-effect-mode]').dataset.effectMode;
+
   const key=show?'style_原图_'+mode:figure.dataset.effectAsset;
+
   const title=figure.dataset.effectTitle+' · '+mode+(show?' · 原地图':'');
+
   const note=show?'百度地图原始截图；取消“与原地图对照”可恢复方案效果。':'悉尼歌剧院 · 地图效果图';
+
   const button=figure.querySelector('.effect-photo'),img=button.querySelector('img');
+
   button.dataset.photo=key;button.dataset.title=title;button.dataset.note=note;button.setAttribute('aria-label','放大：'+title);
+
   img.onload=()=>img.classList.add('loaded');
+
   img.dataset.img=key;img.alt=title;img.src=imageURL(key);
+
   if(img.complete&&img.naturalWidth)img.classList.add('loaded');
+
   const asset=P.blobs[P.map[key]];img.width=asset.width;img.height=asset.height;
+
   
+
   
+
  });
+
 }
+
 $('#show-original').onchange=e=>setOriginalComparison(e.target.checked);
+
+
 
 // Shared controls keep both proposals on the same scene and time of day.
 const proposalState={scene:'opera',mode:'day',original:false};
@@ -211,7 +278,7 @@ renderProposals();
 
 // Overview groups by style; the detail panel compares one landmark.
 let caseMode='day',selectedCase=null,caseOpener=null;
-const caseStyleName=v=>v==='hard'?'刚毅如山':'温润如水';
+const caseStyleName=v=>v==='hard'?'硬朗':'圆润';
 function renderCaseDetail(){
  const target=$('#case-detail');
  $$('img',target).forEach(img=>imgObserver.unobserve(img));
@@ -220,7 +287,7 @@ function renderCaseDetail(){
  const c=D.caseStudies.find(c=>c.id===selectedCase),time=caseMode==='day'?'日间':'夜间';
  target.innerHTML=`<div class="case-detail-top"><div><span class="label">单案例对比 · ${time}</span><h4 id="case-detail-title" tabindex="-1">${E(c.name)}</h4></div><button class="btn" data-case-close>收起对比 ↑</button></div><div class="toolbar"><div class="case-picker"><label for="case-detail-select">切换案例</label><div class="case-picker-controls"><button type="button" class="btn arrow-btn" id="case-prev" aria-label="上一个案例" title="上一个案例">←</button><select id="case-detail-select">${D.caseStudies.map(x=>`<option value="${x.id}" ${x.id===c.id?'selected':''}>${E(x.name)}</option>`).join('')}</select><button type="button" class="btn arrow-btn" id="case-next" aria-label="下一个案例" title="下一个案例">→</button></div></div><div class="seg" role="group" aria-label="对比时间">${['day','night'].map(m=>`<button data-case-detail-time="${m}" aria-pressed="${m===caseMode}">${m==='day'?'日间':'夜间'}</button>`).join('')}</div><a href="${E(c.source)}" target="_blank" rel="noopener noreferrer">地标资料 ↗</a></div><p class="small">${E(c.type)} · 观察重点：${E(c.focus)}</p><div class="case-pair">${['hard','soft'].map(variant=>{
   const key=`case_${c.id}_${variant}_${caseMode}`,title=c.name+' · '+caseStyleName(variant)+' · '+time,a=P.blobs[P.map[key]];
-  return `<article><h5>${caseStyleName(variant)}<small class="style-name-status">暂定</small></h5><figure class="case-figure"><div class="proposal-image-heading"><span>${time}</span><button class="text-link" data-download="${key}" data-filename="${E(title)}">下载原图</button></div>${photo(key,title,'case-detail','风格方向示意。观察重点：'+c.focus)}<figcaption>${a.width} × ${a.height} · 方案效果图</figcaption></figure></article>`;
+  return `<article><h5>${caseStyleName(variant)}</h5><figure class="case-figure"><div class="proposal-image-heading"><span>${time}</span><button class="text-link" data-download="${key}" data-filename="${E(title)}">下载原图</button></div>${photo(key,title,'case-detail','风格方向示意。观察重点：'+c.focus)}<figcaption>${a.width} × ${a.height} · 方案效果图</figcaption></figure></article>`;
  }).join('')}</div>`;
  const picker = $('#case-detail-select');
  function chooseCase(id, focusSelector) {
@@ -243,9 +310,9 @@ function renderCaseStudies(){
  target.dataset.time=caseMode;
  $$('img',target).forEach(img=>imgObserver.unobserve(img));
  selectButtons('[data-case-time]','caseTime',caseMode);
- target.innerHTML=['hard','soft'].map((variant,i)=>`<section class="case-style-row" aria-labelledby="case-style-${variant}"><div class="case-row-heading"><h4 id="case-style-${variant}">${caseStyleName(variant)}<small class="style-name-status">暂定</small></h4><span class="small">${caseMode==='day'?'日间':'夜间'}</span></div><div class="case-matrix-row">${D.caseStudies.map((c,index)=>{
+ target.innerHTML=['hard','soft'].map((variant,i)=>`<section class="case-style-row" aria-labelledby="case-style-${variant}"><div class="case-row-heading"><h4 id="case-style-${variant}">${caseStyleName(variant)}</h4><span class="small">${caseMode==='day'?'日间':'夜间'}</span></div><div class="case-matrix-row">${D.caseStudies.map((c,index)=>{
   const key=`case_${c.id}_${variant}_${caseMode}`;
-  return `<button class="case-tile" data-case-open="${c.id}" data-variant="${variant}" aria-controls="case-detail" aria-expanded="${selectedCase===c.id}" aria-label="对比${E(c.name)}的刚毅如山与温润如水"><span class="case-thumb"><img data-img="${key}" alt="${E(c.name)} · ${caseStyleName(variant)} · ${caseMode==='day'?'日间':'夜间'}" loading="lazy" decoding="async"></span><span class="case-tile-caption">${E(c.name)}</span></button>`;
+  return `<button class="case-tile" data-case-open="${c.id}" data-variant="${variant}" aria-controls="case-detail" aria-expanded="${selectedCase===c.id}" aria-label="对比${E(c.name)}的硬朗与圆润"><span class="case-thumb"><img data-img="${key}" alt="${E(c.name)} · ${caseStyleName(variant)} · ${caseMode==='day'?'日间':'夜间'}" loading="lazy" decoding="async"></span><span class="case-tile-caption">${E(c.name)}</span></button>`;
  }).join('')}</div></section>`).join('');
  hydrate(target);
  renderCaseDetail();
@@ -261,10 +328,15 @@ $$('[data-case-time]').forEach(b=>b.onclick=()=>{caseMode=b.dataset.caseTime;ren
 renderCaseStudies();
 
 let page=0,filtered=D.records;const pageSize=15;
+
 function renderRecords(reset=false){if(reset)page=0;const q=$('#record-search').value.trim().toLocaleLowerCase(),theme=$('#record-theme').value;filtered=D.records.filter(r=>(!theme||r.themeName===theme)&&(!q||[r.id,r.summary,r.quote,r.product,r.title,r.platform].join(' ').toLocaleLowerCase().includes(q)));let pages=Math.max(1,Math.ceil(filtered.length/pageSize));page=Math.min(page,pages-1);$('#record-status').textContent=`筛选结果 ${filtered.length} 条 / 全部 ${D.records.length} 条`;
+
 $('#records').innerHTML=filtered.length?filtered.slice(page*pageSize,(page+1)*pageSize).map(r=>`<article class="record"><h4>${E(r.id)} · ${E(r.themeName)} · ${E(r.product)}</h4><p class="small">${E(r.platform)} · ${E(r.date)} · ${E(r.stance)} · ${E(r.kind)}</p><p>${E(r.summary)}</p><details><summary>引文与出处</summary><p>原记录引文：${E(r.quote)}</p><p class="small">${E(r.note)}</p><p class="small">${E(r.author)} · ${external(r.url,r.title||'原帖来源')}</p></details></article>`).join(''):'<p class="empty">没有匹配的记录，请换一个关键词或主题。</p>';$('#records-page').textContent=`${page+1} / ${pages}`;$('#records-prev').disabled=page===0;$('#records-next').disabled=page>=pages-1;}
+
 $('#record-search').oninput=()=>renderRecords(true);$('#record-theme').onchange=()=>renderRecords(true);$('#records-prev').onclick=()=>{page--;renderRecords();$('#record-status').scrollIntoView({block:'start'});};$('#records-next').onclick=()=>{page++;renderRecords();$('#record-status').scrollIntoView({block:'start'});};renderRecords();
+
 $('#export-csv').onclick=()=>{const fields=['id','themeName','stance','product','platform','date','summary','quote','title','url','note'];const cell=x=>'"'+String(x??'').replace(/^[=+@-]/,"'$&").replace(/"/g,'""')+'"';const text='\ufeff'+[fields,...D.records.map(r=>fields.map(f=>r[f]))].map(r=>r.map(cell).join(',')).join('\r\n');const u=URL.createObjectURL(new Blob([text],{type:'text/csv;charset=utf-8'}));const a=document.createElement('a');a.href=u;a.download='地标精模_公开发言明细_215条.csv';a.click();setTimeout(()=>URL.revokeObjectURL(u),1000);};
+
 const mobileMenu = matchMedia('(max-width:850px)');
 const sidebarState = {desktop:true, mobile:false, presentation:true};
 function sidebarContext() {
@@ -381,12 +453,20 @@ document.addEventListener('keydown',event=>{
  exitPresentation();
 },true);
 
+
+
 function jumpPage(bottom){window.scrollTo({top:bottom?document.documentElement.scrollHeight:0,behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'});}
+
 $('#jump-top').onclick=()=>jumpPage(false);$('#jump-bottom').onclick=()=>jumpPage(true);
+
 $('#menu').onclick=()=>setMenu(!$('#sidebar').classList.contains('open'));$('#veil').onclick=()=>setMenu(false);document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!dialog.open&&!presentationRoot.classList.contains('presenting')&&$('#sidebar').classList.contains('open')){setMenu(false);$('#menu').focus();}});
+
 function revealHash(hash){if(!hash||hash==='#')return;let el=document.getElementById(decodeURIComponent(hash.slice(1)));if(!el)return;let p=el.parentElement;while(p){if(p.tagName==='DETAILS')p.open=true;p=p.parentElement;}if(el.tagName==='DETAILS')el.open=true;if(el.classList.contains('appendix-section'))el.querySelector('.appendix-toggle').open=true;return el;}
+
 document.addEventListener('click',e=>{let a=e.target.closest('a[href^="#"]');if(!a)return;const h=a.getAttribute('href'),el=revealHash(h);if(el){if(mobileMenu.matches && sidebarState[sidebarContext()])setMenu(false);e.preventDefault();history.pushState(null,'',h);el.scrollIntoView({block:'start',behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'});if(a.closest('.sidebar')){el.setAttribute('tabindex','-1');el.focus({preventScroll:true});}}});
+
 window.addEventListener('hashchange',()=>{let e=revealHash(location.hash);e?.scrollIntoView({block:'start'});});
+
 const tocTargets = $$('.toc a').map(a => ({a, el: document.getElementById(a.hash.slice(1))}));
 let tick = false;
 function updateToc() {
@@ -413,7 +493,9 @@ function scheduleToc() {
 window.addEventListener('scroll', scheduleToc, {passive:true});
 window.addEventListener('resize', scheduleToc);
 document.querySelector('.toc').addEventListener('click', scheduleToc);
+
 $('#print').onclick=()=>window.print();let printState=[],printTheme='light';window.addEventListener('beforeprint',()=>{printTheme=document.documentElement.dataset.theme;applyTheme('light',false);printState=$$('details[open]').map(x=>x);$$('details').filter(x=>!['source-index','record-index'].includes(x.id)).forEach(x=>x.open=true);$$('img[data-img]').forEach(loadImage);});window.addEventListener('afterprint',()=>{applyTheme(printTheme,false);$$('details').forEach(x=>x.open=printState.includes(x));});
+
 // The study uses the report's existing viewer, embedded image store and print support.
 {
  const study=D.visualStudy;
@@ -457,7 +539,7 @@ $('#print').onclick=()=>window.print();let printState=[],printTheme='light';wind
  const bsite=slot('bench-site'),benchMode=slot('bench-period');
  const modelIds={swfc:'swfc',temple:'temple',statue:'liberty',gug:'guggenheim',dax:'daxing'};
 const pairSite=slot('pair-site');
- const pairNotes={"empire": {"hard": ["竖向石肋之间保留较细的窗格，塔身退台、塔冠和台基以直角收边，哑光立面靠朝向区分明暗。", "对照裙房与下部退台上的外照光，小范围亮斑各自收住，周围保留暗面。"], "soft": ["保留塔身原有的窗列分组与逐级退台，组内细窗格归并成蓝灰色窗带。塔肩、窗洞和台基的圆角带出柔和高光。", "对照裙房与下部退台上的外照光，亮区沿相邻表面展开，向暗处逐渐过渡。"]}, "gug": {"hard": ["斜前方可同时看到螺旋主馆、入口和后方附馆。深色窗带嵌在硬边檐口之间。", "螺旋窗带透出暖光，后墙凹角、正面弧形基座和右侧转角以局部光斑交代体量。"], "soft": ["同一机位下，深色窗带沿米白色曲面连续展开，外挑檐缘更圆润。", "螺旋窗带与刚毅如山沿用同一套暖窗照明，后墙凹角、正面基座和右侧转角以宽幅柔光过渡。"]}, "swfc": {"hard": ["斜切塔身连接梯形通孔，连续幕墙按较细的窗带分组，洞口和塔肩以哑光硬边收住。", "对照塔脚上的外照光，小范围亮斑各自收住，周围保留暗面。"], "soft": ["保留相同的斜切面和塔冠通孔，合并重复窗带，洞口与塔身转角略微倒圆。", "对照塔脚上的外照光，亮区沿相邻表面展开，向暗处逐渐过渡。"]}, "temple": {"hard": ["三重曲檐下保留斗拱、梁枋与门窗层次，瓦垄和栏柱清楚可见，檐口以硬边收住。", "对照石台基上的外照光，小范围亮斑各自收住，周围保留暗面。"], "soft": ["保留三层圆台，逐圈归并望柱和栏板，檐口倒圆。", "对照石台基上的外照光，亮区沿相邻表面展开，向暗处逐渐过渡。"]}, "dax": {"hard": ["各翼沿原方向伸展，檐口利落，指廊边缘保留分段。", "对照大厅与指廊交接处上的外照光，小范围亮斑各自收住，周围保留暗面。"], "soft": ["沿用同一翼展，翼端与檐口连续倒圆，屋面细节并入较大的体块。", "对照大厅与指廊交接处上的外照光，亮区沿相邻表面展开，向暗处逐渐过渡。"]}, "statue": {"hard": ["书板、衣褶脊线与石台檐口保留清楚的折边。", "对照雕像的石座上的外照光，小范围亮斑各自收住，周围保留暗面。"], "soft": ["保留衣褶、台阶和基座开口，石台大面归为素面，边缘倒圆。", "暖色柔光从脚部沿衣褶照到面部、冠冕和举炬手臂，背光处保留铜绿色。"]}};
+ const pairNotes={"empire": {"hard": ["竖向石肋之间保留较细的窗格，塔身退台、塔冠和台基以直角收边，哑光立面靠朝向区分明暗。", "对照裙房与下部退台上的外照光，小范围亮斑各自收住，周围保留暗面。"], "soft": ["保留塔身原有的窗列分组与逐级退台，组内细窗格归并成蓝灰色窗带。塔肩、窗洞和台基的圆角带出柔和高光。", "对照裙房与下部退台上的外照光，亮区沿相邻表面展开，向暗处逐渐过渡。"]}, "gug": {"hard": ["斜前方可同时看到螺旋主馆、入口和后方附馆。深色窗带嵌在硬边檐口之间。", "螺旋窗带透出暖光，后墙凹角、正面弧形基座和右侧转角以局部光斑交代体量。"], "soft": ["同一机位下，深色窗带沿米白色曲面连续展开，外挑檐缘更圆润。", "螺旋窗带与硬朗沿用同一套暖窗照明，后墙凹角、正面基座和右侧转角以宽幅柔光过渡。"]}, "swfc": {"hard": ["斜切塔身连接梯形通孔，连续幕墙按较细的窗带分组，洞口和塔肩以哑光硬边收住。", "对照塔脚上的外照光，小范围亮斑各自收住，周围保留暗面。"], "soft": ["保留相同的斜切面和塔冠通孔，合并重复窗带，洞口与塔身转角略微倒圆。", "对照塔脚上的外照光，亮区沿相邻表面展开，向暗处逐渐过渡。"]}, "temple": {"hard": ["三重曲檐下保留斗拱、梁枋与门窗层次，瓦垄和栏柱清楚可见，檐口以硬边收住。", "对照石台基上的外照光，小范围亮斑各自收住，周围保留暗面。"], "soft": ["保留三层圆台，逐圈归并望柱和栏板，檐口倒圆。", "对照石台基上的外照光，亮区沿相邻表面展开，向暗处逐渐过渡。"]}, "dax": {"hard": ["各翼沿原方向伸展，檐口利落，指廊边缘保留分段。", "对照大厅与指廊交接处上的外照光，小范围亮斑各自收住，周围保留暗面。"], "soft": ["沿用同一翼展，翼端与檐口连续倒圆，屋面细节并入较大的体块。", "对照大厅与指廊交接处上的外照光，亮区沿相邻表面展开，向暗处逐渐过渡。"]}, "statue": {"hard": ["书板、衣褶脊线与石台檐口保留清楚的折边。", "对照雕像的石座上的外照光，小范围亮斑各自收住，周围保留暗面。"], "soft": ["保留衣褶、台阶和基座开口，石台大面归为素面，边缘倒圆。", "暖色柔光从脚部沿衣褶照到面部、冠冕和举炬手臂，背光处保留铜绿色。"]}};
  let pairTime='night';
  const detailView={
    empire:[['塔身窗组', 0.5, 0.52, 4.4, '密排窗格', '竖向宽窗带'],
@@ -495,7 +577,7 @@ const pairSite=slot('pair-site');
    }
    const [focus,x,y,scale,hardNote,softNote]=options[detailIndex],group='crop-'+site+'-'+pairTime+'-'+detailIndex;
    region.innerHTML=['hard','soft'].map(k=>{
-     const key=['style-relit',site,k,pairTime].join('-'),label=k==='hard'?'刚毅如山':'温润如水';
+     const key=['style-relit',site,k,pairTime].join('-'),label=k==='hard'?'硬朗':'圆润';
      const caption=pairSite.selectedOptions[0].textContent+' · '+label+' · '+focus;
      return '<figure style="--detail-scale:'+(scale*100)+'%;--detail-x:'+(-x*100)+'%;--detail-y:'+(-y*100)+'%">'+photo(key,caption,group,'','model-detail-frame')+(hardNote?'<figcaption>'+(k==='hard'?hardNote:softNote)+'</figcaption>':'')+'</figure>';
    }).join('');
@@ -509,8 +591,8 @@ const pairSite=slot('pair-site');
    const active=b.dataset.pairPeriod===pairTime;b.setAttribute('aria-pressed',String(active));b.classList.toggle('active',active);
   }
   grid.innerHTML=['hard','soft'].map(k=>{
-   const label=k==='hard'?'刚毅如山':'温润如水',note=pairNotes[site][k][night?1:0];
-   return '<figure><figcaption><strong>'+label+'<small class="style-name-status">暂定</small></strong></figcaption>'+photo(['style-relit',site,k,pairTime].join('-'),title+' · '+label+' · '+mode,'pair-'+site+'-'+pairTime,note,'pair-photo')+'</figure>';
+   const label=k==='hard'?'硬朗':'圆润',note=pairNotes[site][k][night?1:0];
+   return '<figure><figcaption><strong>'+label+'</strong></figcaption>'+photo(['style-relit',site,k,pairTime].join('-'),title+' · '+label+' · '+mode,'pair-'+site+'-'+pairTime,note,'pair-photo')+'</figure>';
   }).join('');
   hydrate(grid);detailIndex=0;drawPairDetail();
  }
@@ -551,7 +633,7 @@ const templeNotes={
 
  const root=slot('vs-bench'),asset=['style-relit',key,'soft',t].join('-');
  const note=pairNotes[key].soft[t==='night'?1:0];
- const own='<figure class="our-case">'+photo(asset,'温润如水 · '+title+' · '+mode,group,note,'vs-photo')+'<figcaption>温润如水<small class="style-name-status">暂定</small> · 本案</figcaption><p>'+E(note)+'</p></figure>';
+ const own='<figure class="our-case">'+photo(asset,'圆润 · '+title+' · '+mode,group,note,'vs-photo')+'<figcaption>圆润 · 本案</figcaption><p>'+E(note)+'</p></figure>';
  const brands=[['apple','苹果地图'],['amap','高德地图'],['tencent','腾讯地图'],['baidu','百度地图']];
  root.innerHTML=own+brands.map(([id,brand])=>{
   const lookup='capture-'+key+'-'+id+'-'+t;
@@ -591,5 +673,8 @@ function showWandaPeriod(){
 wandaCase.querySelectorAll('.wanda-arrow').forEach(b=>b.addEventListener('click',showWandaPeriod));
 wandaCase.addEventListener('keydown',e=>{if(e.key==='ArrowLeft'||e.key==='ArrowRight'){e.preventDefault();e.stopPropagation();showWandaPeriod();}});
 hydrate();updateToc();if(location.hash)setTimeout(()=>revealHash(location.hash)?.scrollIntoView({block:'start'}),50);
+
 window.reportQA={imageKeys:Object.keys(P.map),imageCount:Object.keys(P.blobs).length,imageURL,counts:{records:D.records.length,landmarks:D.comp.landmarks.length,screenshots:Object.keys(D.comp.samples).length},validateImages:async()=>{const out=[];for(const key of Object.keys(P.map)){try{const img=new Image();img.src=imageURL(key);await img.decode();out.push({key,width:img.naturalWidth,height:img.naturalHeight});}catch(e){out.push({key,error:String(e)});}}return out;}};
+
 })();
+
