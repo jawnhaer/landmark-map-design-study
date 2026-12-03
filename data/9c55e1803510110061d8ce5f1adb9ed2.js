@@ -10,8 +10,8 @@ function applyTheme(theme,persist=true){
   const changed = document.documentElement.dataset.theme !== theme;
   document.documentElement.dataset.theme=theme;
   if (changed) {
-    for (const img of document.querySelectorAll('.language-plate img[data-img][src]')) {
-      img.src = imageURL(img.dataset.img);
+    for (const img of document.querySelectorAll('img[data-img][src]')) {
+      if (P.map['light/' + img.dataset.img]) img.src = imageURL(img.dataset.img);
     }
     if (document.querySelector('#viewer[open]') && P.map['light/' + gallery[index]?.key]) updateViewer();
   }
