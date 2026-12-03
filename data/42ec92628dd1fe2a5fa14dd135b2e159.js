@@ -7,8 +7,23 @@ const D=window.landmarkReportData, P=window.landmarkAssetIndex; delete window.la
 const E=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 
 function reportPeriod(){return document.documentElement.dataset.theme==='dark'?'night':'day';}
+const districtGalleries = $$('[data-district-gallery]');
+function setDistrictPeriod(gallery, period) {
+  for (const slide of gallery.querySelectorAll('button.photo[data-period]')) {
+    slide.hidden = slide.dataset.period !== period;
+  }
+  gallery.dataset.period = period;
+  gallery.querySelector('[data-district-toggle]').setAttribute('aria-pressed', String(period === 'night'));
+}
+for (const gallery of districtGalleries) {
+  gallery.querySelector('[data-district-toggle]').addEventListener('click', () => {
+    setDistrictPeriod(gallery, gallery.dataset.period === 'day' ? 'night' : 'day');
+  });
+}
+
 function syncThemePeriods(){
   const period=reportPeriod(), label=period==='night'?'夜间':'日间';
+  for (const gallery of districtGalleries) setDistrictPeriod(gallery, period);
   for (const select of $$('#live-period,#bench-period')) {
     if (select.value===period) continue;
     select.value=period;
