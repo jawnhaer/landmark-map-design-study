@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 540 276" width="540" height="276">
+<title>不透明窗带与局部透明玻璃</title>
+<rect width="540" height="276" fill="#f7f9fa"/>
+<g stroke-linejoin="round">
+ <g transform="translate(32 32)">
+  <path d="m24 50 100-25 69 24-101 31z" fill="#d4e1e4"/>
+  <path d="m24 50 68 30v83l-68-28z" fill="#a2b8c0"/>
+  <path d="m92 80 101-31v84l-101 30z" fill="#809eaa"/>
+  <path d="m33 70 52 22v14l-52-22zm0 32 52 22v14l-52-22z" fill="#607f8d"/>
+  <path d="m100 94 83-25v14l-83 25zm0 32 83-25v14l-83 25z" fill="#526f80"/>
+ </g>
+ <path d="M270 52v130" stroke="#ccd9dc"/>
+ <g transform="translate(306 28)">
+  <path d="m19 139 83-26 84 32-83 26z" fill="#c7d9dd"/>
+  <path d="m31 82 70-21 70 28-70 24z" fill="#bacdd2"/>
+  <path d="m40 80 7-2v63l-7 2zm59-18 7-2v61l-7 2zm58 24 7-2v62l-7 2zm-58 21 8-2v62l-8 2z" fill="#617f8d"/>
+  <path d="m31 82 70 31v43l-70-29z" fill="#83c6d1" fill-opacity=".39" stroke="#86aeb9" stroke-width="1.5"/>
+  <path d="m101 113 70-24v45l-70 22z" fill="#8cd0d9" fill-opacity=".28" stroke="#86aeb9" stroke-width="1.5"/>
+  <path d="m26 78 76-24 77 30-77 26z" fill="#d3e0e4"/>
+  <path d="m26 78 76 32v7l-76-33z" fill="#98b0bb"/><path d="m102 110 77-26v7l-77 26z" fill="#7795a2"/>
+ </g>
+</g>
+<g font-family="Microsoft YaHei,Noto Sans CJK SC,Arial,sans-serif" font-size="20" font-weight="600" text-anchor="middle" fill="#2e4854">
+<text x="136" y="232" fill="#243d48">窗带 · 不透明色面</text>
+<text x="404" y="232" fill="#243d48">入口玻璃 · 局部透明</text>
+</g></svg>

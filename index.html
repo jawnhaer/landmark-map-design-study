@@ -1173,6 +1173,157 @@ html[data-theme="dark"] .principle-cover{
 @media(max-width:700px){#language-scenes .scene-overview-grid{grid-template-columns:1fr}}
 @media(max-width:360px){#landmark-principles .concept-principles{letter-spacing:0}.concept-principles li+li::before{margin:0 3px}}
 @media(max-width:520px){.principle-measures,.principle-unit.street .principle-measures{grid-template-columns:1fr}}
+</style><style id="report-reading-system">
+/* Shared figure, card and conclusion treatments follow the scene-composition spread. */
+:root{
+  --report-paper:var(--bg);--report-rule:var(--line);
+  --report-accent:var(--action);--report-tint:#e4eef0;--report-tint-line:#9dbec4;
+  --report-grid-gap:clamp(14px,1.45vw,24px);--report-inset:clamp(14px,1.45vw,24px);
+  --report-block-gap:clamp(32px,3.8vw,60px);--report-corner:6px
+}
+html[data-theme="dark"]{
+  --report-tint:#1c333b;--report-tint-line:#40636c
+}
+#main :is(.chapter,.appendix-section){background:var(--report-paper);color:var(--ink)}
+#main :is(#background,#research,#implementation,#position-in-market,#evidence,#explorations)>.wrap{max-width:1760px;margin-inline:auto}
+#main .chapter-head{align-items:baseline;gap:clamp(10px,1.05vw,18px)}
+#main .chapter-head>.number{color:var(--report-accent)}
+#main :is(.chapter-head h2,.subhead h3,.subsection>h3){letter-spacing:normal;color:var(--ink)}
+#main :is(.two-col,.mr-grid,.harmony-points,.ordinary-atlas,.principle-measures,.screen-grid,.night-light-scenes,.scene-overview-grid),
+#main #performance>.perf-rows{gap:var(--report-grid-gap)}
+#main :is(#background .text-block,#design-principles .mr-card,.harmony-points>div,#performance>.perf-rows>article,.ordinary-atlas>figure,.principle-measures>figure,.study,.screen-card,.ten-card){
+  box-sizing:border-box;min-width:0;margin:0;
+  border:1px solid var(--report-rule);border-radius:var(--report-corner);
+  background:var(--report-paper);box-shadow:none;padding:var(--report-inset)
+}
+#main :is(#performance>.perf-rows>article,.ordinary-atlas>figure,.harmony-points>div,.principle-measures>figure){padding:clamp(10px,1vw,16px)}
+#main :is(.mr-card h4,.harmony-points dt,.ordinary-atlas figcaption,.perf-point-title,.principle-measures figcaption>strong){
+  color:var(--report-accent)
+}
+#main :is(.mr-card h4,.harmony-points dt,.ordinary-atlas figcaption,.perf-rows .perf-point-title){margin-block:0 .6em}
+#main #design-principles .mr-card h4{text-align:center}
+#main :is(.mr-card p,.study-evidence,.principle-measures figcaption,.research-material>.section-lead){color:var(--muted);line-height:1.65}
+#main :is(#background .text-block,.mr-card)>:last-child{margin-bottom:0}
+#main .harmony-points .harmony-index{background:var(--report-tint);color:var(--report-accent);border:1px solid var(--report-tint-line)}
+#main :is(.roadmap-delivery,.study-insight,.recommendation,.statement){
+  background:var(--report-tint);color:var(--ink);border:1px solid var(--report-tint-line);
+  border-radius:var(--report-corner);box-shadow:none;padding:clamp(12px,1.2vw,20px)
+}
+#main :is(.statement,.recommendation,.study-insight) strong{color:var(--report-accent)}
+#main :is(.research-fold,.model-rule-fold,.meeting-fold,.dl-source,.vs-fold){
+  border:1px solid var(--report-rule);border-radius:var(--report-corner);
+  background:var(--report-paper);box-shadow:none
+}
+#main :is(.research-fold,.model-rule-fold,.meeting-fold,.dl-source,.vs-fold)>summary{color:var(--ink)}
+#main :is(.research-fold,.model-rule-fold,.meeting-fold,.dl-source,.vs-fold)>summary:hover{color:var(--report-accent)}
+#main :is(.dl-evidence,.data-table,.overview-table){border-color:var(--report-rule);background:var(--report-paper)}
+#main :is(.dl-evidence,.data-table,.overview-table) thead th{background:var(--report-tint);color:var(--ink)}
+#main :is(.dl-evidence,.data-table,.overview-table) :is(td,th){border-color:var(--report-rule)}
+#main :is(.source-item,.screen-head,.subhead,.outline-reading,.rail-tools){border-color:var(--report-rule)}
+#main :is(.ordinary-atlas,.principle-measures,.harmony-points,.perf-rows) .photo,
+#main :is(.ordinary-atlas,.principle-measures,.harmony-points,.perf-rows) .photo>img,
+#main :is(.map-breakdown,.tier-allocation) .photo{
+  background:transparent;border-radius:var(--report-corner)
+}
+#main .principle-unit+.principle-unit,#main .language-part+.language-part{margin-top:var(--report-block-gap)}
+#main .vs-controls,#main .toolbar,#main .comp-toolbar{column-gap:.65rem;row-gap:.6rem}
+@media(max-width:1100px) and (min-width:701px){
+  #main :is(.mr-grid.mr-4,.harmony-points){grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media(max-width:700px){
+  #main :is(.mr-grid.mr-4,.harmony-points){grid-template-columns:minmax(0,1fr)}
+}
+@media print{
+  #main :is(.study,.mr-card,.principle-measures>figure,.ordinary-atlas>figure,#performance>.perf-rows>article){break-inside:avoid}
+}
+
+/* Reading hierarchy shared by both themes. Root-relative sizes follow browser zoom. */
+:root{
+  --type-part:2.5rem;
+  --type-chapter:2rem;
+  --type-section:1.5625rem;
+  --type-module:1.25rem;
+  --type-subtitle:1.125rem;
+  --type-body:1rem;
+  --type-caption:.875rem;
+  --type-meta:.8125rem;
+  --type-symbol:1.25rem;
+}
+@media(max-width:700px){
+  :root{--type-part:2rem;--type-chapter:1.75rem;--type-section:1.375rem;--type-module:1.125rem;--type-subtitle:1rem}
+}
+@media screen and (min-width:900px){
+  html.presenting{--type-part:2.75rem;--type-chapter:2.25rem;--type-section:1.75rem;--type-module:1.375rem;--type-subtitle:1.25rem;--type-body:1.125rem;--type-caption:1rem;--type-meta:.9375rem}
+}
+
+/* One authoritative size per text role supersedes earlier component-specific sizes. */
+#main h2{font-size:var(--type-chapter)!important}
+#main :is(#position-in-market>.wrap>.chapter-head,.derivation-head) h2{font-size:var(--type-part)!important}
+#main h3:not(#scene-concept){font-size:var(--type-section)!important}
+#main h4:not(.principle-key):not(.cover-title h4),
+#main .research-conclusion{font-size:var(--type-module)!important}
+#main :is(h5,.roadmap-stages h3,.style-pairs h5){font-size:var(--type-subtitle)!important}
+#main .roadmap-stages h3:not(#scene-concept){font-size:var(--type-subtitle)!important}
+#main h6{font-size:var(--type-caption)!important}
+#main .principle-key{font-size:var(--type-chapter)!important}
+#main h2 :where(a,span),#main h3 :where(a,span),#main h4 :where(a,span),
+#main h5 :where(a,span),#main .research-conclusion span{font-size:inherit!important}
+
+/* The full-width manifesto and its three principle banners keep their own display hierarchy. */
+#main .principle-scope{font-size:var(--type-caption)!important}
+#main .concept-principles{font-size:clamp(.75rem,1.5cqw,1.5625rem)!important}
+
+#main{font-size:var(--type-body)}
+#main :where(p,blockquote,dd,dt,td,th){font-size:var(--type-body)!important}
+#main :where(p,blockquote,dd,dt,td,th,li) :where(a,b,strong,em,span){font-size:inherit!important}
+#main :where(summary){font-size:var(--type-body)!important}
+#main .research-fold>summary{font-size:var(--type-module)!important}
+#main .chapter-head>.number{font-size:var(--type-body)!important}
+
+/* Figure labels and descriptions use the same scale across panels and galleries. */
+#main :where(figcaption,.compare-column,.case-tile-caption,.case-row-heading .small,.axis-reading,.axis-categories,.axis-ticks,.style-axis figcaption>p),
+#main :where(figure>p,.model-credit,.screen-copy .small,.screen-card details>p,.study-library figcaption>p){font-size:var(--type-caption)!important}
+#main figcaption :where(a,span,strong,b,p,small){font-size:inherit!important}
+#main .axis-categories span,#main .axis-ticks span{font-size:var(--type-caption)!important}
+#main .principle-measures figcaption>strong{font-size:var(--type-body)!important}
+
+/* Sources, dates and record identifiers are secondary to the body they describe. */
+#main :where(small,.small,.source-kind,.study-n,.citation,.roadmap-step,.roadmap-date,.credit,.bench-source,.quote-source,.voice-category,.sample-count,.landmark-count,.harmony-index,.stance,.roadmap-delivery>strong,.principle-sources,.chapter-head>summary small),
+#main :where(.voice-tabs button>span,.quote-note>summary,.photo-credit,.screen-head>.small){font-size:var(--type-meta)!important}
+#main .principle-sources>a,#main .credit>a,#main .quote-source>a,#main .bench-source>a,
+#main .stance span,#main .footer .wrap,#main .footer a{font-size:var(--type-meta)!important}
+#main .roadmap-delivery p span{font-size:inherit!important}
+#main :where(button:not(.photo),select,input,output,label,.chip,.seg button,.rail-tools button,.toolbar button,.pagination span),
+.topbar :where(.btn,button),#present-tools button,#viewer :where(button,output),.page-jump button{font-size:var(--type-caption)!important}
+#main :where(.seg,.vs-action,.vs-controls,.proposal-controls,.rail-tools,.voice-tabs) button:not(.photo) :where(span),
+.topbar button span{font-size:inherit!important}
+#main .axis-point{font-size:0!important}
+#main :where(.arrow-btn,.rail-prev,.rail-next,.wanda-arrow),#toc-collapse,#viewer :where(.vf-turn),.page-jump button span{font-size:var(--type-symbol)!important}
+#main .photo::after{font-size:var(--type-meta)!important}
+.topbar .brand{font-size:var(--type-body)!important}
+.sidebar .toc-part{font-size:var(--type-module)!important}
+.sidebar .major{font-size:var(--type-body)!important}
+.sidebar .sub{font-size:var(--type-caption)!important}
+.sidebar :where(.label,.toc-bottom){font-size:var(--type-meta)!important}
+#main .vs-five button>span{font-size:var(--type-caption)!important}
+
+/* These captions introduce a card; the note beside each title is the diagram caption. */
+#main #map-fit .harmony-points dt,
+#main #ordinary-style .ordinary-atlas figcaption,
+#main #our-position .principle-measures figcaption>strong{
+  font-size:var(--type-module)!important;font-weight:650;line-height:1.4
+}
+#main #ordinary-style .dimension-note{font-size:var(--type-caption)!important}
+#main #map-fit .harmony-points dt{display:flex;align-items:center;gap:.45em}
+#main #map-fit .harmony-index{font-size:var(--type-meta)!important}
+#main #study-choice .feature-full,#main #ordinary-identity .rule-illustration{
+  background:var(--report-paper)
+}
+#main #wanda-render-case .wanda-arrow{
+  background:var(--report-paper);color:var(--report-accent);border:1px solid var(--report-rule)
+}
+#main #wanda-render-case .wanda-arrow:hover{background:var(--report-tint);border-color:var(--report-tint-line)}
+
 </style></head><body><a class="skip sr-only" href="#main">跳到正文</a><header class="topbar"><a class="brand" href="#top">3D场景建筑风格标准化设计研究</a><div class="actions"><div class="theme-switch" role="group" aria-label="页面配色"><button type="button" data-theme="light" aria-pressed="true">浅色</button><button type="button" data-theme="dark" aria-pressed="false">深色</button></div><button type="button" class="btn" id="present" title="全屏演讲模式" aria-label="演讲模式"><span class="present-full-label">演讲模式</span><span class="present-short-label" aria-hidden="true">演讲</span></button><button class="btn print-btn" id="print">打印 / 存为 PDF</button><button class="btn menu-btn" id="menu" aria-expanded="false" aria-controls="sidebar">目录</button></div></header>
 <button type="button" class="btn no-print" id="toc-expand" aria-controls="sidebar" aria-expanded="false" hidden>展开目录 ›</button><div class="veil" id="veil"></div><aside class="sidebar" id="sidebar"><div class="toc-heading"><p class="label">阅读目录</p><button id="toc-collapse" type="button" aria-label="收起目录" title="收起目录" aria-controls="sidebar" aria-expanded="true">‹</button></div><nav class="toc" aria-label="章节目录"><div role="group" aria-label="设计语言"><a class="toc-part" href="#position-in-market">设计语言</a><a class="sub" href="#language-scenes">整体效果</a><a class="sub" href="#scene-concept">设计理念</a><a class="sub" href="#our-position">设计原则</a><a class="sub" href="#language-comparison">线上效果对照</a></div><div role="group" aria-label="设计推导"><a class="toc-part" href="#design-derivation">设计推导</a><a class="major" href="#background">01 背景目标</a><a class="sub" href="#project-background">1.1 项目背景</a><a class="sub" href="#project-goals">1.2 设计目标</a><a class="major" href="#research">02 竞调用研</a><a class="sub" href="#competitors">2.1 竞品调研</a><a class="sub" href="#voices">2.2 用户声音</a><a class="sub" href="#studies">2.3 研究报告</a><a class="sub" href="#design-principles">2.4 综合结论</a><a class="major" href="#implementation">03 设计方案</a><a class="sub" href="#fine-model">3.1 精模 · 特征化设计</a><a class="sub" href="#ordinary-model">3.2 普模 · 概括化设计</a><a class="sub" href="#map-fit">3.3 关系 · 层次化设计</a><a class="sub" href="#performance">3.4 性能 · 轻量化设计</a></div><div class="toc-appendices" role="group" aria-label="附录"><a class="major" href="#evidence">附录 A · 资料与证据</a><a class="major" href="#explorations">附录 B · 前期视觉探索</a></div></nav><div class="toc-bottom">图片按需加载<br>效果图可放大与下载</div></aside>
 <main class="page" id="main"><section class="hero" id="top"><div class="wrap hero-copy"><h1><span>3D场景建筑风格</span><span>标准化设计研究</span></h1></div><details class="wrap project-roadmap"><summary id="roadmap-title">ROADMAP</summary><ol class="roadmap-stages">
@@ -1197,6 +1348,7 @@ html[data-theme="dark"] .principle-cover{
    showPair();
  };
  picker.hidden=false;
+ period.value=document.documentElement.dataset.theme==='dark'?'night':'day';
  showPair();
  window.addEventListener('pageshow',showPair);
 })();</script></section></div></section>
@@ -1240,4 +1392,4 @@ html[data-theme="dark"] .principle-cover{
 <div id="present-tools" class="no-print" hidden><button type="button" class="btn" id="present-exit">退出演讲</button></div><p id="present-notice" class="no-print" role="status" hidden></p>
 <nav class="page-jump no-print" aria-label="页面快速定位"><button type="button" id="jump-top" aria-label="回到页面顶部"><span aria-hidden="true">↑</span>置顶</button><button type="button" id="jump-bottom" aria-label="前往页面底部"><span aria-hidden="true">↓</span>置底</button></nav>
 <dialog id="viewer" aria-label="图片预览"><div id="viewer-stage" tabindex="-1" aria-label="滚轮或上下键缩放，左右键切图，放大后可拖动，Esc 关闭"><img id="viewer-image" draggable="false" alt=""></div><button type="button" class="vf-turn" id="viewer-prev" aria-label="上一张" title="上一张（←）">‹</button><button type="button" class="vf-turn" id="viewer-next" aria-label="下一张" title="下一张（→）">›</button><div class="vf-tools"><button type="button" id="viewer-out" aria-label="缩小" title="缩小（↓）">−</button><button type="button" id="viewer-zoom" aria-label="在原始尺寸和适应屏幕间切换" title="原始尺寸 / 适应屏幕">100%</button><button type="button" id="viewer-in" aria-label="放大" title="放大（↑）">+</button><button type="button" id="viewer-download" aria-label="下载原图" title="下载原图">下载</button><button type="button" id="viewer-close" aria-label="关闭预览" title="关闭（Esc）">×</button></div></dialog><noscript><p>本文件的图像查看与筛选需要启用浏览器 JavaScript。</p></noscript>
-<script defer src="data/3f4afe8d1dde930dd3132a3db5f45cc8.js"></script><script defer src="data/d04bef7b2df963c9835aa030b8cb2c15.js"></script><script defer src="data/9c55e1803510110061d8ce5f1adb9ed2.js"></script></body></html>
+<script defer src="data/3f4afe8d1dde930dd3132a3db5f45cc8.js"></script><script defer src="data/3a4f532711b09292a30e94752881922c.js"></script><script defer src="data/c37b3b3d5fe18f71a61df3e00ee3929e.js"></script></body></html>
