@@ -774,7 +774,9 @@ function renderModelComparison(root) {
   }
   const detail=root.querySelector('[data-model-crops]');
   const cropGroup=group+'-crop-'+index;
-  detail.innerHTML=plate(realKey+'-crop-'+index,'写实局部',cropGroup,part)
+  const modeCrop=realKey+'-'+mode+'-crop-'+index;
+  const realCrop=P.map[modeCrop]?modeCrop:realKey+'-crop-'+index;
+  detail.innerHTML=plate(realCrop,'写实局部',cropGroup,part)
     +plate(otherKey+'-crop-'+index,mode==='fine'?'精模局部':'普模局部',cropGroup,part);
   hydrate(detail);
 }
