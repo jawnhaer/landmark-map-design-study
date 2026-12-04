@@ -732,7 +732,7 @@ document.querySelectorAll('#style-axis .axis-point').forEach(dot=>dot.onclick=()
 
 const comparisons = [...document.querySelectorAll('[data-model-comparison]')];
 const modelState = {site:'empire', period:reportPeriod()};
-const detailsBySite = {"empire":{"day":["塔身窗组","塔肩退台"],"night":["基座受光","塔身窗组"]},"swfc":{"day":["塔冠开口","幕墙分格"],"night":["塔冠轮廓","塔脚受光"]},"gug":{"day":["层间窗带","入口与基座"],"night":["层间窗光","入口受光"],"ordinary":{"day":["主馆弧墙","入口与基座"],"night":["主馆弧墙","入口受光"]}},"dax":{"day":["中央屋盖","指廊翼端"],"night":["中央屋盖","指廊窗光"]},"statue":{"day":["举炬姿态","石座分层"],"night":["人物受光","台座窗光"]}};
+const detailsBySite = {"empire":{"day":["塔身窗组","塔肩退台"],"night":["基座受光","塔身窗组"],"ordinary":{"day":["塔身窗组","塔肩退台","基座窗组"],"night":["基座窗组","塔身窗组"]}},"swfc":{"day":["塔冠开口","幕墙分格"],"night":["塔冠轮廓","塔脚受光"]},"gug":{"day":["层间窗带","入口与基座"],"night":["层间窗光","入口受光"],"ordinary":{"day":["主馆弧墙","入口与基座"],"night":["主馆弧墙","入口受光"]}},"dax":{"day":["中央屋盖","指廊翼端"],"night":["中央屋盖","指廊窗光"]},"statue":{"day":["举炬姿态","石座分层"],"night":["人物受光","台座窗光"]}};
 function renderModelComparison(root) {
   const {site,period}=modelState;
   const select=root.querySelector('select');
@@ -750,7 +750,16 @@ function renderModelComparison(root) {
   for(const button of root.querySelectorAll('[data-model-period]')){
     button.setAttribute('aria-pressed',String(button.dataset.modelPeriod===period));
   }
-  for(const [i,button] of [...root.querySelectorAll('[data-model-detail]')].entries()){
+  const picker=root.querySelector('.model-detail-picker .seg');
+  if(picker.children.length!==items.length){
+    picker.replaceChildren(...items.map((_,i)=>{
+      const button=document.createElement('button');
+      button.type='button';
+      button.dataset.modelDetail=String(i);
+      return button;
+    }));
+  }
+  for(const [i,button] of [...picker.children].entries()){
     button.textContent=items[i];button.setAttribute('aria-pressed',String(i===index));
   }
   function plate(key,label,group,partName='') {
