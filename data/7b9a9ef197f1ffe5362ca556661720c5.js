@@ -738,6 +738,7 @@ function renderModelComparison(root) {
   const select=root.querySelector('select');
   select.value=site;
   const siteName=select.selectedOptions[0].textContent;
+  for(const list of root.querySelectorAll('[data-ref-site]')) list.hidden=list.dataset.refSite!==site;
   const mode=root.dataset.modelComparison;
   const target=mode==='fine'?'精模表达':'普模表达';
   const otherKey=mode==='fine'?'style-relit-'+site+'-soft-'+period:'ordinary-'+site+'-'+period;
