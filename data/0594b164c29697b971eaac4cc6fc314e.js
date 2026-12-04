@@ -732,7 +732,7 @@ document.querySelectorAll('#style-axis .axis-point').forEach(dot=>dot.onclick=()
 
 const comparisons = [...document.querySelectorAll('[data-model-comparison]')];
 const modelState = {site:'empire', period:reportPeriod()};
-const detailsBySite = {"empire":{"day":[["塔身窗组","细窗框与石材竖肋逐层可见。","立面收为大面，用浅深两色交代朝向。"],["塔肩退台","檐口、窗楣和退台各有厚度。","将相邻退台收成少量高低层。"]],"night":[["基座受光","入口、窗洞与石材表面分别受光。","压低基座亮度，只留少量开口透光。"],["塔身窗组","逐层窗洞形成细密的夜间节奏。","大部分立面保持暗面。"]]},"swfc":{"day":[["塔冠开口","开口内侧与幕墙分格都可辨。","用大体块交代顶部轮廓与留空。"],["幕墙分格","细密的玻璃单元沿立面连续排列。","整片立面随朝向改变明暗。"]],"night":[["塔冠轮廓","观察玻璃边框在夜色中的明暗边界。","保留开口的剪影。"],["塔脚受光","入口及周边立面的照明各有层次。","暗面占大部，开口只留少量窗光。"]]},"gug":{"day":[["层间窗带","层层外挑的墙面之间可见细窗框。","将连续曲面收成少量叠置体块。"],["入口与基座","入口分隔、墙缝和檐下凹进各自可读。","留住临街底座的走向。"]],"night":[["层间窗光","沿弧面观察细窗框之间的透光。","层间只留暗缝，窗光集中在底层入口。"],["入口受光","入口照明在邻近墙面形成明暗过渡。","随街区整体压暗墙面与基座。"]]},"dax":{"day":[["中央屋盖","屋面板块、天窗与连接节点都可见。","将屋盖与相接的体块概括成整体。"],["指廊翼端","端部外墙、窗带与屋盖边缘分别成形。","用短而宽的体块交代各翼走向。"]],"night":[["中央屋盖","天窗、檐口与外墙有各自的受光层次。","屋面随街区环境变暗。"],["指廊窗光","窗格与各处照明沿指廊展开。","翼端以剪影交代走向，亮窗集中在少数入口。"]]},"statue":{"day":[["举炬姿态","观察火炬、头冠与举起手臂之间的空隙。","用简化剪影交代人物和台座的尺度。"],["石座分层","石材分缝、檐口与门窗分别成形。","将台座压缩成少量叠层。"]],"night":[["人物受光","火炬与人物表面受光深浅各异。","将人物处理为低对比轮廓。"],["台座窗光","观察石座上开口与石材的明暗变化。","只在低处留少量窗光。"]]}};
+const detailsBySite = {"empire":{"day":["塔身窗组","塔肩退台"],"night":["基座受光","塔身窗组"]},"swfc":{"day":["塔冠开口","幕墙分格"],"night":["塔冠轮廓","塔脚受光"]},"gug":{"day":["层间窗带","入口与基座"],"night":["层间窗光","入口受光"]},"dax":{"day":["中央屋盖","指廊翼端"],"night":["中央屋盖","指廊窗光"]},"statue":{"day":["举炬姿态","石座分层"],"night":["人物受光","台座窗光"]}};
 function renderModelComparison(root) {
   const {site,period}=modelState;
   const select=root.querySelector('select');
@@ -745,15 +745,15 @@ function renderModelComparison(root) {
   const title=siteName+' · '+(period==='day'?'日间':'夜间');
   const index=Number(root.dataset.detail||0);
   const items=detailsBySite[site][period];
-  const [part,realNote,ordinaryNote]=items[index];
+  const part=items[index];
   for(const button of root.querySelectorAll('[data-model-period]')){
     button.setAttribute('aria-pressed',String(button.dataset.modelPeriod===period));
   }
   for(const [i,button] of [...root.querySelectorAll('[data-model-detail]')].entries()){
-    button.textContent=items[i][0];button.setAttribute('aria-pressed',String(i===index));
+    button.textContent=items[i];button.setAttribute('aria-pressed',String(i===index));
   }
-  function plate(key,label,group,partName='',caption='') {
-    return '<figure><figcaption>'+E(label)+'</figcaption>'+photo(key,title+' · '+label+(partName?' · '+partName:''),group,caption)+(caption?'<p>'+E(caption)+'</p>':'')+'</figure>';
+  function plate(key,label,group,partName='') {
+    return '<figure><figcaption>'+E(label)+'</figcaption>'+photo(key,title+' · '+label+(partName?' · '+partName:''),group)+'</figure>';
   }
   const group='compare-'+mode+'-'+site+'-'+period;
   const whole=root.querySelector('[data-model-whole]');
@@ -764,8 +764,8 @@ function renderModelComparison(root) {
   }
   const detail=root.querySelector('[data-model-crops]');
   const cropGroup=group+'-crop-'+index;
-  detail.innerHTML=plate(realKey+'-crop-'+index,'写实局部',cropGroup,part,mode==='ordinary'?realNote:'')
-    +plate(otherKey+'-crop-'+index,mode==='fine'?'精模局部':'普模局部',cropGroup,part,mode==='ordinary'?ordinaryNote:'');
+  detail.innerHTML=plate(realKey+'-crop-'+index,'写实局部',cropGroup,part)
+    +plate(otherKey+'-crop-'+index,mode==='fine'?'精模局部':'普模局部',cropGroup,part);
   hydrate(detail);
 }
 function setModelComparison(site, period) {
