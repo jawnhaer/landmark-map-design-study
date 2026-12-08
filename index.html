@@ -1134,12 +1134,12 @@ html[data-theme="dark"] #position-in-market{--glow-bg:#152030;--glow-ink:#fff3df
 #position-in-market #our-position>h3{margin:0 0 .65em}
 .principle-unit+.principle-unit{margin-top:clamp(36px,4.5vw,70px)}
 .principle-cover{
-  --principle-from:#e0e6ed;--principle-to:#e5d6c7;
+  --principle-stops:#e7edf5,#ced9e6 74%,#fdf7ea;
   display:flex;align-items:center;min-height:112px;aspect-ratio:5.9;
-  background:linear-gradient(90deg,var(--principle-from),var(--principle-to));
+  background:linear-gradient(90deg,var(--principle-stops));
 }
 html[data-theme="dark"] .principle-cover{
-  --principle-from:#101f2b;--principle-to:#5e574d;
+  --principle-stops:#101f2b,#5e574d;
 }
 .principle-cover .cover-title{margin-left:7%}
 #our-position .principle-cover h4{font-size:clamp(24px,4.3cqw,68px);font-weight:500;line-height:1.25;letter-spacing:.055em;margin:0;color:inherit}
