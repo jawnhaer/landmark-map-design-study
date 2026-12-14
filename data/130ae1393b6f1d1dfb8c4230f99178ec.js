@@ -10,23 +10,12 @@ function reportPeriod(){return document.documentElement.dataset.theme==='dark'?'
 const districtGalleries = $$('[data-district-gallery]');
 function setDistrictPeriod(gallery, period) {
   for (const slide of gallery.querySelectorAll('button.photo[data-period]')) {
-    slide.hidden = slide.dataset.period !== period || (slide.dataset.variant||'base') !== (gallery.dataset.variant||'base');
+    slide.hidden = slide.dataset.period !== period;
   }
   gallery.dataset.period = period;
-  for(const button of gallery.querySelectorAll('[data-density]')){
-    button.setAttribute('aria-pressed',String(button.dataset.density===(gallery.dataset.variant||'base')));
-    if(button.dataset.density==='dense')button.textContent=period==='day'?'增加窗格':'增加亮窗';
-  }
-  gallery.querySelector('.density-caption').textContent=period==='day'
-    ?'固定机位和建筑布局，切换背景楼块的窗格密度。留意视线是先落在地标上，还是分散到周围的楼群。'
-    :'保持机位和建筑不变，切换亮窗数量。观察暖光集中在塔冠和少量窗组时，地标与周边街区的主次。';
   gallery.querySelector('[data-district-toggle]').setAttribute('aria-pressed', String(period === 'night'));
 }
 for (const gallery of districtGalleries) {
-  for (const button of gallery.querySelectorAll('[data-density]')) button.addEventListener('click',()=>{
-    gallery.dataset.variant=button.dataset.density;
-    setDistrictPeriod(gallery,gallery.dataset.period);
-  });
   gallery.querySelector('[data-district-toggle]').addEventListener('click', () => {
     setDistrictPeriod(gallery, gallery.dataset.period === 'day' ? 'night' : 'day');
   });
