@@ -10,12 +10,23 @@ function reportPeriod(){return document.documentElement.dataset.theme==='dark'?'
 const districtGalleries = $$('[data-district-gallery]');
 function setDistrictPeriod(gallery, period) {
   for (const slide of gallery.querySelectorAll('button.photo[data-period]')) {
-    slide.hidden = slide.dataset.period !== period;
+    slide.hidden = slide.dataset.period !== period || (slide.dataset.variant||'base') !== (gallery.dataset.variant||'base');
   }
   gallery.dataset.period = period;
+  for(const button of gallery.querySelectorAll('[data-density]')){
+    button.setAttribute('aria-pressed',String(button.dataset.density===(gallery.dataset.variant||'base')));
+    if(button.dataset.density==='dense')button.textContent=period==='day'?'增加窗格':'增加亮窗';
+  }
+  gallery.querySelector('.density-caption').textContent=period==='day'
+    ?'固定机位和建筑布局，切换背景楼块的窗格密度。留意视线是先落在地标上，还是分散到周围的楼群。'
+    :'保持机位和建筑不变，切换亮窗数量。观察暖光集中在塔冠和少量窗组时，地标与周边街区的主次。';
   gallery.querySelector('[data-district-toggle]').setAttribute('aria-pressed', String(period === 'night'));
 }
 for (const gallery of districtGalleries) {
+  for (const button of gallery.querySelectorAll('[data-density]')) button.addEventListener('click',()=>{
+    gallery.dataset.variant=button.dataset.density;
+    setDistrictPeriod(gallery,gallery.dataset.period);
+  });
   gallery.querySelector('[data-district-toggle]').addEventListener('click', () => {
     setDistrictPeriod(gallery, gallery.dataset.period === 'day' ? 'night' : 'day');
   });
@@ -740,6 +751,14 @@ function renderModelComparison(root) {
   const siteName=select.selectedOptions[0].textContent;
   const mode=root.dataset.modelComparison;
   const target=mode==='fine'?'精模表达':'普模表达';
+  const cues = {
+    empire:['塔身由宽到窄，层层退台收向尖顶。保留这段轮廓，再把重复的窗格归成竖向窗组。','保留塔身的高宽比和几次主要退台。基座的成对开口交代入口位置，其余楼层合并成大面。'],
+    swfc:['塔顶的梯形开口最容易辨认。先对齐开口和两侧斜边，再用成组的幕墙线条交代塔身转折。','保留塔顶的负形和塔身收分，省去密集的幕墙分格。缩小后，开口仍要清楚。'],
+    gug:['从底部向上看，展厅逐层向外展开。保留连续的弧线和层间关系，压低细小接缝的存在感。','把展厅归成上宽下窄的完整体块。圆厅与后方直墙的对比，比逐层刻出窗带更重要。'],
+    dax:['从中央屋盖向外看，指廊的走向与间距决定整体姿态。保留屋面的起伏和主要采光口，归并密集的分缝。','沿着外缘看各条指廊的伸展方向。合并中央屋面的细小开口与分缝，保留完整的放射形轮廓。'],
+    statue:['先看高举火炬的手臂、冠冕与衣袍形成的剪影。衣褶只保留能交代身体朝向的几组转折。','缩小到街区尺度，火炬与身体之间的空隙仍要清楚。把衣褶概括成大面，用基座托住整体姿态。']
+  };
+  root.querySelector('.case-criterion').textContent=cues[site][mode==='fine'?0:1];
   const otherKey=mode==='fine'?'style-relit-'+site+'-soft-'+period:'ordinary-'+site+'-'+period;
   const realKey='real-'+site+'-'+period;
   const title=siteName+' · '+(period==='day'?'日间':'夜间');
