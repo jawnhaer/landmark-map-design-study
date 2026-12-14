@@ -583,7 +583,7 @@ $('#print').onclick=()=>window.print();let printState=[],printTheme='light';wind
  const study=D.visualStudy;
  const styleNames={"paper": "纸艺风", "cast": "粘土风", "wood": "木雕风", "brick": "积木风", "poly": "Low Poly", "toon": "卡通风", "white": "毛玻璃", "flat": "三渲二", "fidelity": "高保真", "mini": "微缩风"};
  const caseNames={swfc:'上海环球金融中心',temple:'天坛祈年殿',dax:'北京大兴国际机场',gug:'纽约古根海姆博物馆',statue:'自由女神像'};
- const contexts={model:'单体',home:'首页',nav:'导航'};
+ const contexts={model:'单体',nav:'导航'};
  const caseIds=Object.keys(caseNames),styles=Object.keys(styleNames);
 
  const state={period:reportPeriod(),view:'model',site:'temple',kind:'all',page:0};
