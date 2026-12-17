@@ -698,7 +698,7 @@ const templeNotes={
  const [observation,decision]=samples[key][t];
  slot('sample-reading').innerHTML='<h4>'+E(title)+' · '+mode+'</h4><div><p><strong>四家截图里看到什么</strong>'+E(observation)+'</p><p><strong>我们的取舍与回图重点</strong>'+E(decision)+'</p></div>';
 
- const root=slot('vs-bench'),asset=['style-relit',key,'soft',t].join('-');
+ const root=slot('vs-bench'),asset=key==='temple'?'case_temple_soft_'+t:['style-relit',key,'soft',t].join('-');
  const note=pairNotes[key].soft[t==='night'?1:0];
  const own='<figure class="our-case">'+photo(asset,'圆润 · '+title+' · '+mode,group,note,'vs-photo')+'<figcaption>圆润 · 本案</figcaption><p>'+E(note)+'</p></figure>';
  const brands=[['apple','苹果地图'],['amap','高德地图'],['tencent','腾讯地图'],['baidu','百度地图']];
