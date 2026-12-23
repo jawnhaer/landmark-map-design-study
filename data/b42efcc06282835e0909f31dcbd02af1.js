@@ -264,7 +264,7 @@ function renderComp(){
      html='<p class="observation">本组没有匹配的地标，请更换关键词或清空搜索。</p>';
    }else{
      comp.selected[comp.region]=lm.id;
-     meta.innerHTML='<strong>'+E(lm.name)+'</strong>'+(lm.city?'<span>'+E([...new Set([lm.country||lm.area,lm.city,lm.kind].filter(Boolean))].join(' · '))+'</span>'+(lm.extra?'<span>原有补充 · 榜单外</span>':'<span>观察重点　'+E(lm.focus||'')+'</span>'):'');
+     meta.innerHTML='<strong>'+E(lm.name)+'</strong>'+(lm.city?'<span>'+E([...new Set([lm.country||lm.area,lm.city,lm.kind].filter(Boolean))].join(' · '))+'</span>'+'<span>观察重点　'+E(lm.focus)+'</span>':'');
      for(const mode of modes){
        const list=brands.map(b=>D.comp.samples[lm.id+'_'+b+'_'+mode]);
        const note=D.comp.notes[lm.id]?.[mode==='日间'?0:1];
@@ -287,16 +287,7 @@ function filterLandmarks(){
  const q=searchLandmarks.value.trim().toLowerCase();
  comp.list=D.comp.landmarks.filter(l=>l.region===comp.region&&(!q||(/^\d+$/.test(q)?l.rank===Number(q):[l.name,l.en,l.country,l.city,l.kind,l.area,l.alias].join(' ').toLowerCase().includes(q))));
  const selected=comp.selected[comp.region];
- const ranked=[],additional=[];
- for(const l of comp.list){
-   if(l.extra)additional.push(new Option(l.name,l.id));
-   else ranked.push(new Option(l.rank+' · '+l.name,l.id));
- }
- if(additional.length){
-   const group=document.createElement('optgroup');
-   group.label='原有补充 · 榜单外';group.append(...additional);ranked.push(group);
- }
- landmarkMenu.replaceChildren(...ranked);
+ landmarkMenu.replaceChildren(...comp.list.map(l=>new Option(l.rank+' · '+l.name,l.id)));
  landmarkMenu.disabled=!comp.list.length;
  if(comp.list.some(l=>l.id===selected))landmarkMenu.value=selected;
  renderComp();
