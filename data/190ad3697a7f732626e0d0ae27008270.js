@@ -132,7 +132,7 @@ function updateViewer(){
 }
 function openViewer(el){
   const candidates=$$('[data-photo],img[data-img]').filter(n=>!n.closest('#viewer')&&n.getClientRects().length&&(!n.matches('img')||!n.closest('[data-photo]')));
-  const chapter=el.closest('#position-in-market, #performance, #ordinary-style, .district-harmony');
+  const chapter=el.closest('.pick-rail, #position-in-market, #performance, #ordinary-style, .district-harmony');
   const group=el.closest('[data-group]')?.dataset.group;
   const items=chapter && group ? candidates.filter(n=>chapter.contains(n) && n.dataset.group===group) : candidates;
   gallery=items.map(entry).filter(n=>P.map[n.key]);index=gallery.findIndex(n=>n.el===el);
@@ -185,9 +185,10 @@ function initRail(rail){if(!rail||rail.dataset.ready)return;rail.dataset.ready='
 
  controls.forEach(b=>b.onclick=()=>rail.scrollBy({left:(b.classList.contains('rail-prev')?-1:1)*(rail.firstElementChild.getBoundingClientRect().width+20),behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'}));
 
- rail.addEventListener('scroll',update,{passive:true});new ResizeObserver(update).observe(rail);
+ rail.addEventListener('scroll',update,{passive:true});const observer=new ResizeObserver(update);observer.observe(rail);rail.releaseRail=()=>observer.disconnect();
 
- rail.addEventListener('keydown',e=>{if(e.target!==rail)return;let x;if(e.key==='ArrowRight')x=rail.scrollLeft+320;if(e.key==='ArrowLeft')x=rail.scrollLeft-320;if(e.key==='Home')x=0;if(e.key==='End')x=rail.scrollWidth;if(x!==undefined){e.preventDefault();rail.scrollTo({left:x,behavior:'auto'});}});
+ rail.addEventListener('keydown',e=>{if(e.target!==rail)return;let x;
+ const step=rail.classList.contains('pick-rail')?rail.firstElementChild.getBoundingClientRect().width+20:320;if(e.key==='ArrowRight')x=rail.scrollLeft+step;if(e.key==='ArrowLeft')x=rail.scrollLeft-step;if(e.key==='Home')x=0;if(e.key==='End')x=rail.scrollWidth;if(x!==undefined){e.preventDefault();rail.scrollTo({left:x,behavior:'auto'});}});
 
  let drag=null,suppress=false;
 
@@ -233,7 +234,7 @@ function initVoices(){
 
 initVoices();initRail($('#study-rail'));
 
-const comp={region:'INT',view:'compare',mode:reportPeriod()==='night'?'夜间':'日间',excluded:true,selected:{},list:[]};
+const comp={scope:'all',region:'INT',view:'compare',mode:reportPeriod()==='night'?'夜间':'日间',excluded:true,selected:{},list:[]};
 const brands=['百度','高德','腾讯','苹果'];
 const landmarkMenu=$('#comp-landmark'), searchLandmarks=$('#comp-search');
 function pendingCard(lm,brand,mode){
@@ -243,7 +244,48 @@ function pendingCard(lm,brand,mode){
   <div class="screen-copy"><p class="landmark-name">${E(lm.name)}</p></div>
  </article>`;
 }
-function sampleCard(s,pick){const excluded=!s.eligible,show=!excluded||comp.excluded,key='comp_'+s.key;return `<article class="screen-card"><div class="screen-head"><h4>${E(s.brand)}地图</h4><span class="small">${E(s.mode)}</span></div>${show?photo(key,s.name+' · '+s.brand+' · '+s.mode,'comp-'+s.mode+(pick?'_'+pick.rating:''),s.file+'；'+s.note):`<div class="placeholder"><strong>不纳入精模评价</strong><span>${E(s.status||'白模 / 未呈现模型')}</span><span class="small">勾选上方选项可查看原图</span></div>`}<div class="screen-copy"><p class="landmark-name">${E(s.name)}</p>${pick?`<p class="verdict ${pick.rating==='好'?'good':'bad'}">${E(pick.verdict)}</p><p>${E(pick.reason)}</p>`:`<p class="small">${E(s.status||'已采集')}</p>`}${show?`<details><summary>采集备注</summary><p class="small">${E(s.note)}<br>原文件：${E(s.file)}</p></details>`:''}</div></article>`;}
+function sampleCard(s,pick){const excluded=!s.eligible,show=!excluded||comp.excluded,key='comp_'+s.key;return `<article class="screen-card"><div class="screen-head"><h4>${E(s.brand)}地图</h4><span class="small">${pick?E((caseById.get(s.id).region==="CN"?"国内":"国外")+" · "+caseById.get(s.id).city):E(s.mode)}</span></div>${show?photo(key,s.name+' · '+s.brand+' · '+s.mode,'comp-'+s.mode+(pick?'_'+pick.rating:''),pick?pick.verdict+' '+pick.reason:s.file+'；'+s.note):`<div class="placeholder"><strong>不纳入精模评价</strong><span>${E(s.status||'白模 / 未呈现模型')}</span><span class="small">勾选上方选项可查看原图</span></div>`}<div class="screen-copy"><p class="landmark-name">${E(s.name)}</p>${pick?`<p class="verdict ${pick.rating==='好'?'good':'bad'}">${E(pick.verdict)}</p><p>${E(pick.reason)}</p>`:`<p class="small">${E(s.status||'已采集')}</p>`}${show?`<details><summary>采集备注</summary><p class="small">${E(s.note)}<br>原文件：${E(s.file)}</p></details>`:''}</div></article>`;}
+
+
+const caseById=new Map(D.comp.landmarks.map(l=>[l.id,l]));
+function pickRow(mode,rating){
+ const list=D.comp.picks.filter(p=>{
+  const sample=D.comp.samples[p.key];
+  return p.rating===rating&&sample.mode===mode&&(comp.scope==='all'||caseById.get(sample.id).region===comp.scope);
+ });
+ if(!list.length)return '';
+ const good=rating==='好',id='picks-'+(mode==='日间'?'day':'night')+(good?'-good':'-poor');
+ const title=mode+' · 整体效果较'+(good?'好':'差');
+ return `<div class="pick-row">
+  <div class="rail-tools">
+   <h4 id="${id}-title">${title}</h4>
+   <div><span class="small" data-pos-for="${id}">共 ${list.length} 张</span>
+    <button type="button" class="btn rail-prev" data-rail="${id}" aria-controls="${id}" aria-label="${title}，上一张">←</button>
+    <button type="button" class="btn rail-next" data-rail="${id}" aria-controls="${id}" aria-label="${title}，下一张">→</button>
+   </div>
+  </div>
+  <div id="${id}" class="evidence-rail pick-rail" role="region" aria-labelledby="${id}-title" tabindex="0">${list.map(p=>sampleCard(D.comp.samples[p.key],p)).join('')}</div>
+ </div>`;
+}
+function updatePickPosition(rail){
+ const card=rail.firstElementChild;
+ if(!card||!rail.clientWidth)return;
+ const width=card.getBoundingClientRect().width+20;
+ const count=rail.childElementCount,visible=Math.max(1,Math.round((rail.clientWidth+20)/width));
+ const first=Math.min(Math.max(0,count-visible),Math.round(rail.scrollLeft/width))+1;
+ const last=Math.min(count,first+visible-1);
+ const label=rail.previousElementSibling.querySelector('[data-pos-for]');
+ const text=(first===last?first:first+'–'+last)+' / '+count+' 张';
+ if(label.textContent!==text)label.textContent=text;
+}
+const pickSizes=new ResizeObserver(entries=>entries.forEach(e=>updatePickPosition(e.target)));
+function setupPickRows(area){
+ for(const rail of $$('.pick-rail',area)){
+  initRail(rail);
+  rail.addEventListener('scroll',()=>updatePickPosition(rail),{passive:true});
+  pickSizes.observe(rail);updatePickPosition(rail);
+ }
+}
 
 
 function renderComp(){
@@ -251,7 +293,9 @@ function renderComp(){
  selectButtons('[data-comp-region]','compRegion',comp.region);
  selectButtons('[data-comp-view]','compView',comp.view);
  selectButtons('[data-comp-mode]','compMode',comp.mode);
- $('#comp-filters').hidden=meta.hidden=!compare;
+ $('#comp-filters').hidden=meta.hidden=$('#compare-region').hidden=!compare;
+ $('#pick-scope').hidden=compare;
+ selectButtons('[data-scope-pick]','scopePick',comp.scope);
  const modes=comp.mode==='both'?['日间','夜间']:[comp.mode];
  const lm=comp.list[landmarkMenu.selectedIndex];
  let html='';
@@ -274,15 +318,16 @@ function renderComp(){
      }
    }
  }else{
-   const ids=new Set(D.comp.landmarks.filter(l=>l.region===comp.region).map(l=>l.id));
-   for(const mode of modes)for(const rating of ['好','差']){
-     const list=D.comp.picks.filter(p=>p.rating===rating&&D.comp.samples[p.key].mode===mode&&ids.has(D.comp.samples[p.key].id));
-     if(list.length)html+='<div class="mode-line"><h4>'+mode+' · '+(rating==='好'?'整体效果较好':'整体效果较差')+'</h4><span class="small">'+list.length+' 个样本</span></div><div class="screen-grid">'+list.map(p=>sampleCard(D.comp.samples[p.key],p)).join('')+'</div>';
-   }
+   html='<p class="picks-intro">从国内外两份榜单中选取有明确建筑细节的截图，比较轮廓、主次、配色和夜间照明。评价只针对当前画面，取景和标注遮挡也会影响判断。</p>';
+   for(const mode of modes)for(const rating of ['好','差'])html+=pickRow(mode,rating);
  }
+ pickSizes.disconnect();
+ $$('.pick-rail',area).forEach(rail=>rail.releaseRail?.());
  $$('img[data-img]',area).forEach(img=>imgObserver.unobserve(img));
  area.innerHTML=html;hydrate(area);
+ if(!compare)setupPickRows(area);
 }
+$$('[data-scope-pick]').forEach(b=>b.onclick=()=>{comp.scope=b.dataset.scopePick;renderComp();});
 function filterLandmarks(){
  const q=searchLandmarks.value.trim().toLowerCase();
  comp.list=D.comp.landmarks.filter(l=>l.region===comp.region&&(!q||(/^\d+$/.test(q)?l.rank===Number(q):[l.name,l.en,l.country,l.city,l.kind,l.area,l.alias].join(' ').toLowerCase().includes(q))));
@@ -615,7 +660,8 @@ jumpBottom.onclick = () => { if (jumpBottom.getAttribute('aria-disabled') !== 't
 
 $('#menu').onclick=()=>setMenu(!sidebarState[sidebarContext()]);$('#veil').onclick=()=>setMenu(false);document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!dialog.open&&!presentationRoot.classList.contains('presenting')&&$('#sidebar').classList.contains('open')){setMenu(false);$('#menu').focus();}});
 
-function revealHash(hash){if(!hash||hash==='#')return;let el=document.getElementById(decodeURIComponent(hash.slice(1)));if(!el)return;let p=el.parentElement;while(p){if(p.tagName==='DETAILS')p.open=true;p=p.parentElement;}if(el.tagName==='DETAILS')el.open=true;if(el.id==='competitors')el.querySelector('details').open=true;if(el.classList.contains('appendix-section'))el.querySelector('.appendix-toggle').open=true;return el;}
+function revealHash(hash){if(!hash||hash==='#')return;let el=document.getElementById(decodeURIComponent(hash.slice(1)));if(!el)return;let p=el.parentElement;while(p){if(p.tagName==='DETAILS')p.open=true;p=p.parentElement;}if(el.tagName==='DETAILS')el.open=true;if(el.id==='competitors')el.querySelector('details').open=true;
+ if(el.id==='comp-picks'){if(comp.view!=='picks')el.click();return $('#competitors');}if(el.classList.contains('appendix-section'))el.querySelector('.appendix-toggle').open=true;return el;}
 
 document.addEventListener('click',e=>{let a=e.target.closest('a[href^="#"]');if(!a)return;const h=a.getAttribute('href'),el=revealHash(h);if(el){if(mobileMenu.matches && sidebarState[sidebarContext()])setMenu(false);e.preventDefault();history.pushState(null,'',h);el.scrollIntoView({block:'start',behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'});if(a.closest('.sidebar')){el.setAttribute('tabindex','-1');el.focus({preventScroll:true});}}});
 
