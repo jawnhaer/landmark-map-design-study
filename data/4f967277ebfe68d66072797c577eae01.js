@@ -25,6 +25,7 @@ for (const gallery of districtGalleries) {
 function syncThemePeriods(){
   const period=reportPeriod(), label=period==='night'?'夜间':'日间';
   for (const gallery of districtGalleries) setDistrictPeriod(gallery, period);
+  showStreetTypes(period);
   if (modelState.period !== period) setModelComparison(modelState.site,period);
   for (const select of $$('#bench-period')) {
     if (select.value===period) continue;
@@ -858,6 +859,25 @@ document.querySelectorAll('#style-axis .axis-point').forEach(dot=>dot.onclick=()
 }
 
 
+
+const streetTypes=[
+ ['退台办公楼','裙房、主楼和屋顶退台逐级收窄。'],
+ ['板式住宅','横向展开，以竖向楼梯间划分单元。'],
+ ['双塔商务楼','双塔共用裙房，用高差区分主次。'],
+ ['庭院展馆','围合中庭，让入口从两翼之间退入。'],
+ ['大跨体育馆','突出宽檐和大跨度屋顶，合并竖向窗格。']
+];
+function showStreetTypes(period){
+  const root=$('#ordinary-method'),list=root.querySelector('.street-types');
+  if(list.dataset.period===period)return;
+  list.dataset.period=period;
+  for(const el of root.querySelectorAll('[data-street-time]'))el.setAttribute('aria-pressed',String(period===el.dataset.streetTime));
+  for(const img of list.querySelectorAll('img'))imgObserver.unobserve(img);
+  list.innerHTML=streetTypes.map(([name,note],i)=>'<figure>'+photo('street-type-'+i+'-'+period,name+' · '+(period==='day'?'日间':'夜间'),'ordinary-types-'+period,note)+'<figcaption><strong>'+name+'</strong><p class="measure-note">'+note+'</p></figcaption></figure>').join('');
+  hydrate(list);
+}
+for(const el of $$('#ordinary-method [data-street-time]'))el.onclick=()=>showStreetTypes(el.dataset.streetTime);
+showStreetTypes(reportPeriod());
 
 const comparisons = [...document.querySelectorAll('[data-model-comparison]')];
 const modelState = {site:'empire', period:reportPeriod()};
